@@ -21,7 +21,7 @@ export async function initMats(Q,prog){STD=Q.std!==0;const an=Q.an||4,noise=M.no
    highp vec2 lw=w+(n2.rg-.5)*22.;float cl=floor(texture2D(uLand,(lw-uO.xy)/uO.zw).r*255.+.5);float dist=length(vW-cameraPosition);
    vec3 s=texture2D(uSat,(w+(n3.rg-.5)*9.-uO2.xy)/uO2.zw).rgb;float lum=dot(s,vec3(.3,.6,.1));s=mix(vec3(lum),s,1.3)*2.45;s=mix(s,vec3(.23,.2,.13),.22);
    float gr=clamp((s.g-s.r)*9.+.42,0.,1.);if(cl>1.5&&cl<2.5)s=vec3(.03,.06,.07);
-   float la=15.,lb=2.;vec3 ma=mG,mb=mM;float bl=1.-gr;
+   if(cl>2.5&&cl<3.5)s=s*.3+vec3(.13,.115,.055);else s.b*=1.-.3*clamp((s.b-s.r)*8.,0.,1.);float la=15.,lb=2.;vec3 ma=mG,mb=mM;float bl=1.-gr;
    if(cl>2.5&&cl<3.5||cl>7.5&&cl<8.5){la=14.;ma=mS;bl=.35+.3*n2.r;}
    else if(cl>5.5&&cl<6.5){bl=.08;s=mix(s,vec3(.12,.19,.05),.55);}
    else if(cl>3.5&&cl<5.5||cl>9.5&&cl<10.5){lb=cl>4.5&&cl<5.5?5.:2.;mb=cl>4.5&&cl<5.5?vec3(.22,.217,.18):mM;s=mix(s*.86,mix(vec3(.2,.21,.1),vec3(.3,.26,.2),n2.g),.5);bl=smoothstep(.35,.65,n2.r*.7+n3.g*.3);}
@@ -39,7 +39,7 @@ export async function initMats(Q,prog){STD=Q.std!==0;const an=Q.an||4,noise=M.no
    float sl=ly==6.?0.:ly==7.?7.:ly;vec4 tx=texture(uSC,vec3(pu,sl)),tn=texture(uSN,vec3(pu,sl));vec3 rc=tx.rgb;if(ly<.5||ly>5.5&&ly<6.5){highp vec2 p2=vec2(vW.x*.6-vW.z*.8,vW.x*.8+vW.z*.6)/5.9;float m=smoothstep(.42,.6,n2.r);vec4 t2=texture(uSC,vec3(p2,6.));rc=mix(mix(rc,texture(uSC,vec3(p2,0.)).rgb,.35)*1.15,t2.rgb*.5,m*.6);float tar=smoothstep(.66,.69,texture2D(uNoise,vW.xz*.031).b);rc*=1.-.33*tar;rc*=.78+.44*n3.r*n2.g*1.9;}
    if(ly>5.5&&ly<6.5){float wr=smoothstep(.2,.55,n3.b*.6+tx.g*2.2);rc=mix(rc,vec3(.74,.74,.70)*(.8+.3*n3.r),wr*.93);}
    if(ly>=1.&&ly<=5.)rc*=.8+.4*n2.g;float pd=smoothstep(.5,.62,texture2D(uNoise,vW.xz*.045).g)*uWet*flat_*step(ly,1.5);rc*=1.-.45*uWet;
-   diffuseColor.rgb*=rc;if(!STD_){vec3 vd=normalize(vW-cameraPosition);diffuseColor.rgb=mix(diffuseColor.rgb,uSkyH,uWet*(.12+.75*pd)*pow(1.-abs(vd.y),4.));}`.replace('!STD_',STD?'false':'true'),
+   if(ly>2.5&&ly<3.5)rc*=vec3(.86,.93,1.);diffuseColor.rgb*=rc;if(!STD_){vec3 vd=normalize(vW-cameraPosition);diffuseColor.rgb=mix(diffuseColor.rgb,uSkyH,uWet*(.12+.75*pd)*pow(1.-abs(vd.y),4.));}`.replace('!STD_',STD?'false':'true'),
    r:'roughnessFactor=ly>6.5?.42:mix(tn.b,.93,.35);if(ly<6.5)roughnessFactor=mix(roughnessFactor,mix(.42,.05,pd),uWet);',me:'if(ly>6.5)metalnessFactor=.7;',n:'normal=pNrm(-vViewPosition,normal,pu,(tn.rg*2.-1.)*vec2(1.,-1.)*(ly>5.5&&ly<6.5?.4:1.)*nf*(1.-pd));'});
   M.road=road('road',{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4});M.mark=road('road',{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-16});M.wall=road('road',{side:T.DoubleSide});
   // bina: aL = cephe katmanı + 32*sıva türü (0..3); 8 kiremit 9 düz çatı
