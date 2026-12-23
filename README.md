@@ -1,6 +1,6 @@
 # Silivri Dolmuş
 
-Three.js ile yapılmış 3B dolmuş oyunu. Silivri'nin yolları, köyleri, durakları, benzinlikleri ve binaları OpenStreetMap verisinden üretilir; hatlar ve 2026 ücretleri gerçek BL minibüs hatlarıdır.
+Three.js ile yapılmış 3B dolmuş oyunu. Silivri'nin yolları, köyleri, durakları ve benzinlikleri OpenStreetMap'ten, binaları uydu izlerinden üretilir; hatlar ve 2026 ücretleri gerçek BL minibüs hatlarıdır.
 
 **Telefona kurmak için:** [Son sürüm](../../releases/latest) sayfasından `SilivriDolmus.apk` dosyasını indir.
 
@@ -16,10 +16,13 @@ APK, GitHub Actions içinde derlenir ve emülatörde açılarak denenir (`.githu
 - `tools/prep.mjs` ham OSM verisini oyun haritasına çevirir (ham veri depoda yoktur)
 - `tools/grade.mjs` yollarda basamak ve aşırı eğim arar
 
-## Veri
+## Veri ve kaynaklar
 
-- Harita verisi © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıda bulunanları. `web/data/` bu veriden türetilmiştir ve [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ile sunulur.
-- Yükseklik: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (SRTM ve diğer kaynaklar).
-- OSM'de binası olmayan köylerde bazı evler yol boyunca otomatik yerleştirilmiştir.
+- Harita © [OpenStreetMap](https://www.openstreetmap.org/copyright) katkıda bulunanları. `web/data/` bu veriden türetilmiştir ve [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) ile sunulur.
+- Bina izleri: [Microsoft GlobalMLBuildingFootprints](https://github.com/microsoft/GlobalMLBuildingFootprints) (ODbL). Yükseklikler: [3D-GloBFP](https://zenodo.org/records/15459025) (CC BY 4.0), uydu tahminidir.
+- Yer rengi: [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX IT Services GmbH (CC BY 4.0, değiştirilmiş Copernicus Sentinel verisi).
+- Arazi: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/).
+- Yüzey ve gökyüzü: [Poly Haven](https://polyhaven.com) (CC0). İnsanlar ve hareketleri: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT).
+- Yazı tipleri: Overpass, Roboto Condensed (OFL). [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0). [three.js](https://threejs.org) (MIT).
 
-Resmî bir uygulama değildir.
+Cepheler gerçek evlerin fotoğrafı değildir; bina yeri, şekli ve boyu gerçektir. Resmî bir uygulama değildir.

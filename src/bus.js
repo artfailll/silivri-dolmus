@@ -50,10 +50,10 @@ export class Bus{constructor(scene){const g=this.g=new T.Group(),B=this.body=new
    const tm=s<0?this.sl:this.sr;box(tm,3.5,.7,s*.72,.09,.07,.22,{r:[0,-s*.4,0],rr:.02});cyl(chrome,3.55,.5,s*.62,.055,.055,.03,{r:[0,0,Math.PI/2]});cyl(this.hl,3.565,.5,s*.62,.04,.04,.02,{r:[0,0,Math.PI/2]});box(tm,1.55,1.09,s*(W+.012),.07,.035,.02,{rr:.008});
    const zz=s*.855;box(rub,-3.462,1.02,zz,.05,.6,.17,{rr:.02});box(this.tl,-3.478,1.19,zz,.045,.22,.14,{rr:.015});box(tm,-3.478,.98,zz,.045,.13,.14,{rr:.015});box(this.rl,-3.478,.83,zz,.045,.12,.14,{rr:.015});box(this.tl,-3.51,2.46,s*.16,.02,.03,.22);
    // aynalar
-   tube(dark,[[2.5,1.5,s*.97],[2.62,1.62,s*1.12],[2.62,1.78,s*1.17]],.016);box(dark,2.62,1.82,s*1.2,.1,.4,.21,{rr:.035});box(paint,2.655,1.86,s*1.2,.07,.28,.2,{rr:.03});
+   tube(dark,[[2.3,1.42,s*.96],[2.33,1.5,s*1.12],[2.3,1.66,s*1.22]],.016);box(dark,2.29,1.76,s*1.25,.1,.42,.25,{rr:.035,r:[0,-s*.3,0]});box(paint,2.325,1.8,s*1.255,.07,.3,.24,{rr:.03,r:[0,-s*.3,0]});
    // çamurluk içi, paçalık
    for(const xx of[2.24,-2.12]){const a=new T.CylinderGeometry(.53,.53,.42,20,1,true,-Math.PI/2,Math.PI);put(S(0x0b0c0c,.95,0,{side:T.BackSide}),a.rotateX(-Math.PI/2),[xx,.4,s*.79]);box(rub,xx-.56,.33,s*.85,.015,.3,.26)}}
-  const mg=new T.PlaneGeometry(.165,.32);this.mir=[];for(const s of[-1,1]){const m=new T.MeshBasicMaterial({color:0x8896a0});const q=new T.Mesh(mg,m);q.position.set(2.566,1.82,s*1.2);q.rotation.y=-Math.PI/2+s*.12;B.add(q);this.mir.push(q)}
+  const mg=new T.PlaneGeometry(.21,.36);this.mir=[];for(const s of[-1,1]){const m=new T.MeshBasicMaterial({color:0x8896a0});const q=new T.Mesh(mg,m);q.position.set(2.232,1.76,s*1.234);q.rotation.y=-Math.PI/2-s*.3;B.add(q);this.mir.push(q)}
   // egzoz, basamak, tavan kliması, kapak, anten
   tube(alu,[[-2.9,.33,-.5],[-3.3,.32,-.55],[-3.56,.31,-.56]],.034);box(dark,.74,.36,W-.1,1,.05,.34,{rr:.015});box(alu,.74,.39,W-.06,.94,.012,.2);box(trim,-1.3,2.79,0,1.5,.16,1.15,{rr:.06});for(let i=0;i<9;i++)box(dark,-1.9+i*.15,2.873,0,.07,.01,.8);box(dark,.5,2.735,0,.6,.05,.6,{rr:.02});tube(dark,[[1.5,2.68,-.5],[1.3,2.95,-.5],[1.15,3.2,-.5]],.005);
   // şeritler
