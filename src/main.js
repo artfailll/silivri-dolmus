@@ -4,6 +4,7 @@ const R=Math.random,pick=a=>a[R()*a.length|0];const Qp=new URLSearchParams(locat
 // ---------- kayıt
 const DEF={money:1500,xp:0,fuel:42,dmg:0,paint:0,own:[0],up:{eng:0,tank:0,brk:0,seat:0,horn:0},st:{pax:0,km:0,trip:0},last:'BL322',set:{q:1,ctl:0,cash:1,vol:.8,cam:0,time:'gün',tts:1,gb:1,lk:1,sig:1},hour:8.2,seen:0};
 let S;try{S=JSON.parse(localStorage.getItem('sd1'))}catch{}S={...DEF,...S,up:{...DEF.up,...S?.up},st:{...DEF.st,...S?.st},set:{...DEF.set,...S?.set}};
+if(!S.st.trip&&!S.st.km&&!S.qs){S.qs=1;const m=navigator.deviceMemory||4,c=navigator.hardwareConcurrency||4;if(m<4||c<6)S.set.q=0}// zayıf telefonda düşük grafikle başla
 const save=()=>{S.hour=hour;try{localStorage.setItem('sd1',JSON.stringify(S))}catch{}};
 const QS=[{pr:.8,view:520,detail:240,trees:.5,grass:0,sh:0,cars:10,far:3200,std:0,tex:256,fac:256,an:2},{pr:1.15,view:800,detail:360,trees:.8,grass:1.1,sh:1024,cars:16,far:4600,std:1,tex:512,fac:512,an:4},{pr:1.7,view:1250,detail:520,trees:1,grass:4,sh:2048,cars:26,far:6000,std:1,tex:512,fac:512,an:8,post:1,msaa:4},{pr:3,view:1700,detail:700,trees:1.25,grass:9,sh:4096,cars:34,far:7500,std:1,tex:1024,fac:1024,an:16,post:1,ao:1,msaa:4}];
 const Q={...QS[clamp(Qp.has('q')?+Qp.get('q'):S.set.q,0,3)]};
