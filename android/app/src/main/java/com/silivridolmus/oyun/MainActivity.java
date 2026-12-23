@@ -112,13 +112,14 @@ public class MainActivity extends Activity {
             }
         });
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        web.loadUrl(START);
+        int q = getIntent().getIntExtra("q", -1); // yalnız deneme için: kalite seviyesi
+        web.loadUrl(q >= 0 && q < 4 ? START + (START.contains("?") ? "&" : "?") + "test=1&q=" + q : START);
     }
 
     private WebResourceResponse asset(String p) {
         if (p == null || p.equals("/")) p = "/index.html";
         String mime = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".css") ? "text/css"
-                : p.endsWith(".json") ? "application/json" : p.endsWith(".png") ? "image/png" : p.endsWith(".jpg") ? "image/jpeg" : p.endsWith(".ttf") ? "font/ttf" : p.endsWith(".glb") ? "model/gltf-binary" : "application/octet-stream";
+                : p.endsWith(".json") ? "application/json" : p.endsWith(".png") ? "image/png" : p.endsWith(".jpg") ? "image/jpeg" : p.endsWith(".webp") ? "image/webp" : p.endsWith(".ttf") ? "font/ttf" : p.endsWith(".glb") ? "model/gltf-binary" : "application/octet-stream";
         Map<String, String> h = new HashMap<>();
         h.put("Cache-Control", "no-store");
         try {

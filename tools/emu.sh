@@ -1,25 +1,29 @@
 #!/bin/sh
-# emülatörde kur, aç, dokun, ekran görüntüsü al
+# emülatörde kur, aç, sefere çık, sür; her adım günlükten doğrulanır
 mkdir -p ekran
 P=com.silivridolmus.oyun
 adb install -r SilivriDolmus.apk
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
-adb shell am start -W -n $P/.MainActivity
-sleep 45
-adb exec-out screencap -p > ekran/1-menu.png
+adb shell am start -W -n $P/.MainActivity --ei q 0
+G() { adb logcat -d -s SilivriDolmus:* chromium:* AndroidRuntime:* > ekran/log.txt; }
+ss() { timeout 60 adb exec-out screencap -p > ekran/$1.png; }
+bekle() { # desen, saniye
+  i=0; while [ $i -lt $2 ]; do G; grep -q "$1" ekran/log.txt && { echo "tamam: $1 ($i sn)"; return 0; }; sleep 5; i=$((i+5)); done
+  echo "OLMADI: $1"; ss hata; tail -40 ekran/log.txt; return 1; }
+bekle "HAZIR" 420 || exit 1
+sleep 8; ss 1-menu
 set -- $(adb shell dumpsys window displays | grep -o 'cur=[0-9]*x[0-9]*' | head -1 | tr -c '0-9' ' ')
 W=$1; H=$2; echo "ekran $W x $H"
 adb shell input tap $((W*20/100)) $((H*40/100))
-sleep 30
-adb exec-out screencap -p > ekran/2-sefer.png
-adb shell input swipe $((W*94/100)) $((H*80/100)) $((W*94/100)) $((H*80/100)) 12000
-adb exec-out screencap -p > ekran/3-surus.png
+bekle '"m":"drive"' 120 || exit 1
+sleep 5; ss 2-sefer
+adb shell input swipe $((W*93/100)) $((H*82/100)) $((W*93/100)) $((H*82/100)) 25000
+G; ss 3-surus
+grep DURUM ekran/log.txt | tail -12
+grep -qE '"m":"drive","v":[1-9]' ekran/log.txt || { echo "OLMADI: araç yürümedi"; exit 1; }
 adb shell input keyevent BACK
-sleep 4
-adb exec-out screencap -p > ekran/4-mola.png
-adb logcat -d -s SilivriDolmus:* chromium:* AndroidRuntime:* > ekran/log.txt
-tail -40 ekran/log.txt
-PID=$(adb shell pidof $P)
-echo "pid $PID"
+bekle '"m":"pause"' 90 || exit 1
+ss 4-mola
 if grep -q "FATAL EXCEPTION" ekran/log.txt; then exit 1; fi
-test -n "$PID"
+test -n "$(adb shell pidof $P)"
