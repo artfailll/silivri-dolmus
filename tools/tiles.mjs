@@ -1,0 +1,2 @@
+import fs from 'fs';fs.mkdirSync('raw/dem',{recursive:true});const Z=12,n=2**Z;const X=l=>Math.floor((l+180)/360*n),Y=l=>Math.floor((1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*n);
+let c=0;for(let x=X(27.9);x<=X(28.5);x++)for(let y=Y(41.4);y<=Y(41.0);y++){const f=`raw/dem/${x}_${y}.png`;if(fs.existsSync(f))continue;const r=await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${Z}/${x}/${y}.png`);if(!r.ok){console.log('ERR',x,y,r.status);continue}fs.writeFileSync(f,Buffer.from(await r.arrayBuffer()));c++}console.log('tiles',c)

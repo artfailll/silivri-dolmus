@@ -1,0 +1,4 @@
+// yol eğimi denetimi: basamak / aşırı dik kesit
+import fs from 'fs';const m=JSON.parse(fs.readFileSync('web/data/map.json'));const b=fs.readFileSync('web/data/road.bin');const rp=new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+m.np*12)),rf=new Uint8Array(b.buffer.slice(b.byteOffset+m.np*12));let o=0,bad=[],hi=0,used=new Set();m.lines.forEach(l=>[...l.go,...l.bk].forEach(q=>used.add(q>>1)));
+m.ed.forEach((s,i)=>{const v=s.split(',').map(Number);for(let k=0;k+1<v[2];k++){const p=(o+k)*3,l=Math.hypot(rp[p+3]-rp[p],rp[p+5]-rp[p+2]),d=Math.abs(rp[p+4]-rp[p+1]);if(d>1&&d/Math.max(l,1)>.2){if(v[3]<=8){hi++;bad.push([used.has(i)?'HAT':'',i,'c'+v[3],rp[p]|0,rp[p+2]|0,'l'+l.toFixed(0),'d'+d.toFixed(1),(rf[o+k]>>1)/8,(rf[o+k+1]>>1)/8].join(' '))}}}o+=v[2]});
+console.log('dik kesit',hi,'hatlarda',bad.filter(x=>x.startsWith('HAT')).length);console.log(bad.sort().reverse().slice(0,40).join('\n'));

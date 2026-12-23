@@ -1,0 +1,15 @@
+{
+  "name": "silivri-dolmus",
+  "version": "1.0.0",
+  "description": "Silivri minibüs oyunu",
+  "scripts": {
+    "build": "sh build.sh"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "pngjs": "^7.0.0",
+    "three": "^0.188.0"
+  },
+  "private": true
+}

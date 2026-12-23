@@ -1,0 +1,11 @@
+raw/
+node_modules/
+web/dbg.js
+*.p12
+*.jks
+*.keystore
+keystore/
+android/.gradle/
+android/build/
+android/app/build/
+web/game.js

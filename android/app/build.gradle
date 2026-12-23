@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.silivridolmus.oyun'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.silivridolmus.oyun'
+        minSdk 24
+        targetSdk 35
+        versionCode Integer.parseInt(System.getenv('VCODE') ?: '1')
+        versionName System.getenv('VNAME') ?: '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KS_FILE') ?: 'yok.p12')
+            storeType 'PKCS12'
+            storePassword System.getenv('KS_PASS') ?: ''
+            keyAlias 'silivri'
+            keyPassword System.getenv('KS_PASS') ?: ''
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'nope' }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+// oyun dosyaları web/ klasöründen paketlenir (test yardımcısı hariç)
+def oyun = tasks.register('oyunDosyalari', Sync) {
+    from(rootProject.file('../web')) { exclude 'dbg.js' }
+    into layout.buildDirectory.dir('oyun/www')
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('oyun'))
+tasks.configureEach { if (name.startsWith('merge') && name.endsWith('Assets') || name.contains('Lint')) dependsOn(oyun) }

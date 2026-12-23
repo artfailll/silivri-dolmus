@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Silivri Dolmuş</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b0c0d"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+ <div id="tl"><canvas id="mm" width="300" height="300"></canvas><button id="bmap" class="mini" aria-label="Harita">HARİTA</button></div>
+ <div id="top"><div id="led"><span id="lc"></span><span id="ls"></span><b id="ld"></b></div><div id="nav"><i id="na"></i><span id="nt"></span></div><div id="toast"></div></div>
+ <div id="tr"><div id="mon">0 ₺</div><div id="row2"><span id="clk"></span><span id="sat"></span></div><div id="btns"><button id="bcam">KAMERA</button><button id="bmenu">MENÜ</button></div></div>
+ <div id="say"></div><div id="cash" class="hide"></div>
+ <div id="lim"></div>
+ <div id="dash"><canvas id="gz" width="520" height="220"></canvas></div>
+ <div id="pax"></div>
+ <div id="act"></div>
+ <div id="steer"><button id="sl" aria-label="Sol">◀</button><button id="sr" aria-label="Sağ">▶</button></div><div id="wheel"><svg viewBox="-50 -50 100 100"><circle r="42" fill="none" stroke="#1b1e21" stroke-width="13"/><circle r="42" fill="none" stroke="#50565c" stroke-width="1.5"/><path d="M-40 0H40M0 0V40" stroke="#24282c" stroke-width="10"/><circle r="13" fill="#1f6fc4" stroke="#0e2f55" stroke-width="2"/><path d="M-4-49h8v13h-8z" fill="#ffb000"/></svg></div>
+ <div id="ped"><button id="pb">FREN</button><button id="pg">GAZ</button></div>
+ <div id="side"><button id="bdoor"><b>KAPI</b><small>aç</small></button><button id="bhorn">KORNA</button><button id="bgear"><b>D</b><small>vites</small></button><button id="blight">FAR</button><button id="bradio">RADYO</button></div>
+</div>
+<div id="scr"></div>
+<div id="load"><div class="ledt">SİLİVRİ DOLMUŞ</div><p id="lt">Silivri yolları yükleniyor</p><div id="lb"><i></i></div><small>Harita verisi © OpenStreetMap katkıda bulunanları</small></div>
+<script src="game.js"></script></body></html>

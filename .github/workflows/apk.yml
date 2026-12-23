@@ -1,0 +1,79 @@
+name: APK
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Oyun paketini derle
+        run: npm ci && sh build.sh
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: APK
+        working-directory: android
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          VCODE: ${{ github.run_number }}
+        run: |
+          export KS_FILE="$RUNNER_TEMP/imza.p12"
+          echo "$KS_B64" | base64 -d > "$KS_FILE"
+          case "$GITHUB_REF" in refs/tags/v*) export VNAME="${GITHUB_REF_NAME#v}";; esac
+          gradle --no-daemon assembleRelease
+          rm -f "$KS_FILE"
+          cp app/build/outputs/apk/release/app-release.apk ../SilivriDolmus.apk
+      - name: Denetle
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --print-certs SilivriDolmus.apk | grep -i "sha-256"
+          $BT/aapt2 dump badging SilivriDolmus.apk | grep -E "package:|sdkVersion|targetSdk|application-label:|uses-permission"
+          unzip -l SilivriDolmus.apk | grep www/
+          ls -la SilivriDolmus.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: SilivriDolmus.apk }
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: sh tools/emu.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: ekran, path: ekran/ }
+  release:
+    needs: [build, emulator]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" SilivriDolmus.apk --title "Silivri Dolmuş ${GITHUB_REF_NAME#v}" --notes-file SURUM.md

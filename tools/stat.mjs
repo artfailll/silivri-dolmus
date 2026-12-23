@@ -1,0 +1,14 @@
+import fs from 'fs';const L=f=>JSON.parse(fs.readFileSync(f+'.json')).elements;
+const cnt=(a,k)=>{const c={};a.forEach(e=>{const v=k(e);if(v)c[v]=(c[v]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,40).map(x=>x.join(':')).join(' ')};
+const b=L('boundary');console.log('boundary',b.map(e=>[e.id,e.tags.admin_level,e.members.length,JSON.stringify(e.bounds)]));
+const p=L('places');console.log('PLACES',p.filter(e=>e.tags.place).map(e=>`${e.tags.name}/${e.tags.place}/${e.tags.population||''}`).join(', '));
+console.log('ADMIN',p.filter(e=>e.type=='relation').map(e=>e.tags.name+e.tags.admin_level).join(', '));
+const r=L('roads');console.log('ROADS',r.length,cnt(r,e=>e.tags.highway));console.log('ref',cnt(r,e=>e.tags.ref));console.log('surface',cnt(r,e=>e.tags.surface));console.log('maxspeed',cnt(r,e=>e.tags.maxspeed));console.log('bridge',cnt(r,e=>e.tags.bridge),'tunnel',cnt(r,e=>e.tags.tunnel));
+console.log('dest',cnt(r,e=>e.tags.destination));
+const o=L('poi');console.log('POI',cnt(o,e=>e.tags.amenity));console.log('shop',cnt(o,e=>e.tags.shop));console.log('hw',cnt(o,e=>e.tags.highway));
+console.log('FUEL',o.filter(e=>e.tags.amenity=='fuel').map(e=>e.tags.name||e.tags.brand).join(', '));
+console.log('stops',o.filter(e=>e.tags.highway=='bus_stop').slice(0,60).map(e=>e.tags.name).join(', '));
+console.log('hist',o.filter(e=>e.tags.historic||e.tags.tourism).map(e=>e.tags.name).filter(Boolean).join(', '));
+const l=L('land');console.log('LAND',l.length,cnt(l,e=>e.tags.landuse||e.tags.natural||e.tags.waterway||e.tags.leisure));
+const bl=L('buildings');console.log('BLD',bl.length,cnt(bl,e=>e.tags.building),'levels',cnt(bl,e=>e.tags['building:levels']));
+console.log('ROUTES',L('busroutes').map(e=>(e.tags.ref||'')+' '+(e.tags.name||'')).join(' | '));
