@@ -186,6 +186,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void say2(String t, float pitch) {
+            if (!ttsOk || t == null) return;
+            tts.setPitch(Math.max(.6f, Math.min(1.6f, pitch)));
+            tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "y");
+        }
+
+        @JavascriptInterface
         public void vibrate(int ms) {
             Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
             if (v == null || ms <= 0) return;

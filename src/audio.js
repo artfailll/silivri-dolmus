@@ -105,5 +105,5 @@ export const Snd={vol:.8,rad:false,ch:0,rv:.75,cab:0,st:'',
   this.ri=setInterval(()=>{if(A.state!='running')return;if(bt<A.currentTime)bt=A.currentTime+.05;while(bt<A.currentTime+.5){const i=step%16;if(i==0){bar++;if(bar%2==0&&Math.random()<.6)m=mot()}const p='D.T.DDT.D.TTD.T.'[i];if(p=='D')dr(bt,0);if(p=='T')dr(bt,1);if(m[i]>=0){const f=base*2**(sc[m[i]]/12);pl(f,bt,.9,.55);if(i%4==0)pl(f/2,bt,1.1,.4);if(Math.random()<.2)pl(f,bt+q*.5,.5,.35)}if(i%8==0)pl(base/2,bt,1.4,.6);bt+=q;step++}},120)},
  dbg:()=>({A,N})
 };
-export function say(t){try{if(window.Android?.say){window.Android.say(t);return}if(window.speechSynthesis&&!window.__nosay){const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=1.05;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch{}}
+export function say(t,p=1){try{if(window.Android?.say2){window.Android.say2(t,p);return}if(window.Android?.say){window.Android.say(t);return}if(window.speechSynthesis&&!window.__nosay){const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=1.05;u.pitch=p;u.volume=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}}catch{}}
 export const vib=ms=>{try{window.Android?.vibrate?window.Android.vibrate(ms):navigator.userActivation?.hasBeenActive!==false&&navigator.vibrate?.(ms)}catch{}};
