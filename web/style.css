@@ -53,3 +53,4 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;z-index:4;background:radial-gradient(transparent 35%,#a3120ccc)}.nt #joy{display:none!important}#say b{font-weight:800}
 #hud.ft #dlg{left:auto;transform:none;right:calc(var(--u)*5 + env(safe-area-inset-right));bottom:calc(var(--u)*5);width:calc(var(--u)*78)}#hud.dg #fbt{display:none!important}
 #hud.ft #say{top:calc(var(--u)*24);max-width:calc(var(--u)*96);width:max-content}#hud.ft #say div:not(:last-child){display:none}#hud.ft.dg #say{display:none}#hud.ft #nav{display:none}
+#map .go{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*6)}
