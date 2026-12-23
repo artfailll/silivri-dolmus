@@ -25,4 +25,4 @@ APK, GitHub Actions içinde derlenir ve emülatörde açılarak denenir (`.githu
 - Yüzey ve gökyüzü: [Poly Haven](https://polyhaven.com) (CC0). İnsanlar ve hareketleri: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (MIT).
 - Yazı tipleri: Overpass, Roboto Condensed (OFL). [hls.js](https://github.com/video-dev/hls.js) (Apache 2.0). [three.js](https://threejs.org) (MIT).
 
-Cepheler gerçek evlerin fotoğrafı değildir; bina yeri, şekli ve boyu gerçektir. Resmî bir uygulama değildir.
+Cepheler gerçek evlerin fotoğrafı değildir; bina yeri ve şekli gerçek veriden, boyu uydu tahminindendir. Resmî bir uygulama değildir.
