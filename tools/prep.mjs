@@ -104,10 +104,20 @@ const FAR=[['İstanbul','E',41.05,28.46],['Çatalca','E',41.145,28.46],['Edirne'
 const bl=L('buildings');const B=[];const ring=e=>{if(e.geometry)return e.geometry.map(g=>P(g.lat,g.lon));const o=(e.members||[]).filter(m=>m.role=='outer'&&m.geometry);return o.length?o.sort((a,b)=>b.geometry.length-a.geometry.length)[0].geometry.map(g=>P(g.lat,g.lon)):null};
 const area=p=>{let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2};
 for(const e of bl){let p=ring(e);if(!p||p.length<4)continue;if(Math.hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])<.2)p=p.slice(0,-1);p=p.filter((q,i)=>{const r=p[(i+1)%p.length];return Math.hypot(q[0]-r[0],q[1]-r[1])>.35});if(p.length<3)continue;let A=area(p);if(A<0){p.reverse();A=-A}if(A<9)continue;const c=[p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length];if(!inA(...c))continue;B.push({p,A,c,t:e.tags.building,lv:parseInt(e.tags['building:levels'])||0,nm:e.tags.name})}
+log('buildings osm',B.length);
+// Microsoft bina izleri (ODbL): OSM'de olmayan her gerçek bina
+const HB=JSON.parse(fs.readFileSync('raw/gbh.json')),hg=new Map();const hk=(x,z)=>Math.floor(x/30)*100000+Math.floor(z/30);for(const[h,la,lo]of HB){const[x,z]=P(la,lo),k=hk(x,z);(hg.get(k)||hg.set(k,[]).get(k)).push([x,z,h])}
+const hNear=(x,z,r)=>{let b=0,d=r;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)for(const q of hg.get(hk(x+i*30,z+j*30))||[]){const e=Math.hypot(q[0]-x,q[1]-z);if(e<d){d=e;b=q[2]}}return b};
+{const og=new Map(),ok=(x,z)=>Math.floor(x/40)*100000+Math.floor(z/40);const inQ=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!=(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+ const put=b=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of b.p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}for(let i=Math.floor(x0/40);i<=Math.floor(x1/40);i++)for(let j=Math.floor(z0/40);j<=Math.floor(z1/40);j++){const k=i*100000+j;(og.get(k)||og.set(k,[]).get(k)).push(b)}};B.forEach(put);let add=0,dup=0;
+ for(const[,r]of JSON.parse(fs.readFileSync('raw/msb.json'))){let p=r.map(q=>P(q[0],q[1]));if(!inA(...p[0]))continue;p=p.slice(0,-1);let A=area(p);if(A<0){p.reverse();A=-A}if(A<14||p.length<3)continue;const c=[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];if(!inA(...c))continue;
+  let hit=0;const cand=new Set();for(const q of[c,...p])for(const o of og.get(ok(...q))||[])cand.add(o);for(const o of cand){if(inQ(o.p,...c)||inQ(p,...o.c)||p.some(q=>inQ(o.p,...q))||o.p.some(q=>inQ(p,...q))){hit=1;break}}if(hit){dup++;continue}
+  const b={p,A,c,t:'yes',lv:0,ms:1};B.push(b);add++}log('ms bina',add,'cakisan',dup)}
+{const R=[];for(const b of B)if(b.lv>0){const h=hNear(...b.c,14);if(h)R.push([h/b.lv,b.lv])}R.sort((a,b)=>a[0]-b[0]);log('kat kalibrasyon',R.length,'m/kat orta',R[R.length>>1]?.[0].toFixed(2),'10-90',R[R.length*.1|0]?.[0].toFixed(1),R[R.length*.9|0]?.[0].toFixed(1))}
 log('buildings',B.length);
 const dens=new Uint16Array(W*H);B.forEach(b=>{const i=Math.round((b.c[0]-X0)/C),j=Math.round((b.c[1]-Z0)/C);for(let q=-2;q<=2;q++)for(let p=-2;p<=2;p++){const k=(j+q)*W+i+p;if(k>=0&&k<W*H)dens[k]++}});
 const lab=new Uint8Array(W*H);const nearPl=(x,z)=>{let b=-1,d=1e9;PL.forEach((p,i)=>{const s=Math.hypot(p.x-x,p.z-z)/(p.n=='Silivri'?1.9:p.k=='t'?1.5:1);if(s<d){d=s;b=i}});return d<2300?b+1:0};
-for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i,x=X0+i*C,z=Z0+j*C;let r=dens[k]>=7;for(let q=-1;q<=1&&!r;q++)for(let p=-1;p<=1;p++)if(lc(x+p*40,z+q*40)==4){r=1;break}if(r)lab[k]=nearPl(x,z);else{const pi=PL.findIndex(p=>Math.hypot(p.x-x,p.z-z)<430);if(pi>=0&&near(x,z,48,e=>e.c>=3&&e.c<=7))lab[k]=pi+1}}
+for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i,x=X0+i*C,z=Z0+j*C;let r=dens[k]>=11;for(let q=-1;q<=1&&!r;q++)for(let p=-1;p<=1;p++)if(lc(x+p*40,z+q*40)==4){r=1;break}if(r)lab[k]=nearPl(x,z);else{const pi=PL.findIndex(p=>Math.hypot(p.x-x,p.z-z)<430);if(pi>=0&&near(x,z,48,e=>e.c>=3&&e.c<=7))lab[k]=pi+1}}
 const lb=(x,z)=>{const i=Math.round((x-X0)/C),j=Math.round((z-Z0)/C);return i<0||j<0||i>=W||j>=H?0:lab[j*W+i]};
 {const c={};lab.forEach(l=>l&&(c[PL[l-1].n]=(c[PL[l-1].n]||0)+1));log('labels',JSON.stringify(c))}
 // urban ground class where dense
@@ -118,11 +128,13 @@ E.forEach(e=>{if(!e.ms){const m=e.p[e.p.length>>1],u=lb(...m);e.ms=e.c==0?(e.lin
 const bg=new Map();const bkey=(x,z)=>Math.floor((x-X0)/50)+Math.floor((z-Z0)/50)*4096;const addB=b=>{b.R=Math.max(...b.p.map(q=>Math.hypot(q[0]-b.c[0],q[1]-b.c[1])));const k=bkey(...b.c);(bg.get(k)||bg.set(k,[]).get(k)).push(b)};
 const inP=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!=(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
 const segD=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],l=dx*dx+dz*dz;let t=l?((x-a[0])*dx+(z-a[1])*dz)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
-let rm=0;for(const b of B){let bad=0;const pts=[...b.p];b.p.forEach((q,i)=>{const r=b.p[(i+1)%b.p.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);for(let s=5;s<l;s+=5)pts.push([q[0]+(r[0]-q[0])*s/l,q[1]+(r[1]-q[1])*s/l])});
- for(const q of pts){const n=near(q[0],q[1],9);if(!n)continue;const m=n.d-.6;if(m<n.e.w/2){if(m<Math.min(1.9,n.e.w/2-.6)||n.e.c<5&&m<n.e.w/2-1){bad=1;break}}}
- if(!bad&&b.A>80){const n=near(b.c[0],b.c[1],b.R,e=>e.c<9);if(n&&inP(b.p,n.x,n.z))bad=1}
- if(bad){b.dead=1;rm++;continue}
- for(const q of pts){const n=near(q[0],q[1],6);if(n&&n.d-.6<n.e.w/2)n.e.w=Math.max(3.4,2*(n.d-.6))}}
+let rm=0,mv=0;for(const b of B){b.R=Math.max(...b.p.map(q=>Math.hypot(q[0]-b.c[0],q[1]-b.c[1])));let bad=0,pts;const org=b.p,oc=b.c;
+ for(let it=0;it<7;it++){bad=0;pts=[...b.p];b.p.forEach((q,i)=>{const r=b.p[(i+1)%b.p.length],l=Math.hypot(r[0]-q[0],r[1]-q[1]);for(let s=4;s<l;s+=4)pts.push([q[0]+(r[0]-q[0])*s/l,q[1]+(r[1]-q[1])*s/l])});let W=null;
+  for(const q of pts){const n=near(q[0],q[1],9);if(!n)continue;const m=n.d-.6;if(m<n.e.w/2&&(m<Math.min(1.9,n.e.w/2-.6)||n.e.c<5&&m<n.e.w/2-1)){const o=n.e.w/2-m;bad=1;if(!W||o>W.o)W={o,n,q}}}
+  if(!bad){const n=near(b.c[0],b.c[1],b.R,e=>e.c<9);if(n&&b.A>40&&inP(b.p,n.x,n.z)){bad=1;W={o:n.e.w/2+1,n,q:[n.x,n.z]}}}
+  if(!bad||it==6)break;const n=W.n;const s=Math.sign((b.c[0]-n.x)*-n.dz+(b.c[1]-n.z)*n.dx)||1;const pd=((W.q[0]-n.x)*-n.dz+(W.q[1]-n.z)*n.dx)*s;const d=Math.min(3,Math.max(.4,n.e.w/2+.7-pd));const mx=-n.dz*s*d,mz=n.dx*s*d;b.p=b.p.map(q=>[q[0]+mx,q[1]+mz]);b.c=[b.c[0]+mx,b.c[1]+mz];if(Math.hypot(b.c[0]-oc[0],b.c[1]-oc[1])>Math.min(9,3+b.R*.5))break}
+ if(bad){b.dead=1;rm++;continue}if(b.c!=oc)mv++;
+ for(const q of pts){const n=near(q[0],q[1],6);if(n&&n.d-.6<n.e.w/2)n.e.w=Math.max(3.4,2*(n.d-.6))}}log('kaydirilan',mv);
 let BB=B.filter(b=>!b.dead);log('removed on road',rm);BB.forEach(addB);
 // ---- POI
 const O=L('poi').map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;if(la==null)return null;const[x,z]=P(la,lo);return{x,z,t:e.tags||{},id:e.id}}).filter(o=>o&&inA(o.x,o.z));
@@ -144,8 +156,11 @@ log('fuel',fuel.length,fuel.map(f=>f.n).join(','));
 BB=BB.filter(b=>!b.dead);for(const b of BB){const l=lab[Math.round((b.c[1]-Z0)/C)*W+Math.round((b.c[0]-X0)/C)],pl=l?PL[l-1]:null,lu=lc(...b.c),t=b.t,A=b.A;const rs=rnd();
  const big=pl&&pl.k=='t';let T=0,h;
  if(t=='greenhouse')T=3;else if(/industrial|warehouse|factory/.test(t)||lu==5&&A>220&&t=='yes'||A>1400&&t=='yes')T=2;else if(/school|public|hospital|university|civic|government|train_station|dormitory|kindergarten/.test(t))T=6;else if(/commercial|retail|office|hotel|supermarket/.test(t))T=7;else if(t=='apartments')T=1;else if(A<38||/shed|garage|hut|roof|farm_aux|barn|stable/.test(t))T=5;else if(big&&A>130&&t!='house'&&pl.n=='Silivri'&&rs<.8)T=1;else if(big&&A>190&&t!='house')T=rs<.7?1:0;else T=0;
- if(b.lv)h=b.lv*3+.6;else h=T==0?(A<70?3.4:rs<.55?6.4:pl&&!big&&rs<.8?3.6:9):T==1?(pl?.n=='Silivri'?[12.6,12.6,15.6,15.6,18.6][rs*5|0]:[9.6,9.6,12.6,12.6][rs*4|0]):T==2?6.5+rs*4:T==3?3.6:T==5?2.8:T==6?9.6:T==7?[4.2,6.6,9.6][rs*3|0]:6;b.T=T;b.h=h}
-let syn=0;for(const e of E){if(e.c<3||e.c>7||e.br||e.link||e.unp&&e.c>6)continue;for(let s=14;s<e.len-12;s+=17){let i=0;while(e.s[i+1]<s)i++;const a=e.p[i],b=e.p[i+1],l=e.s[i+1]-e.s[i],t=(s-e.s[i])/l,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;const L0=lb(x,z);if(!L0||e.r[i]>1)continue;const gi=Math.round((x-X0)/C),gj=Math.round((z-Z0)/C);if(dens[gj*W+gi]>14)continue;
+ const g=hNear(...b.c,Math.max(12,b.R*.6)),fl=b.lv||Math.max(1,Math.min(A<45?2:A<110?5:9,Math.round((g||(big?11:5.5))*.7/3)));
+ if(T<2&&t!='house')T=fl>=4||fl==3&&A>150&&big?1:0;if(T==1&&fl<3&&!b.lv&&!big)T=0;
+ if(T==5&&fl>1&&A>38)T=0;
+ h=b.lv?b.lv*3+.6:T==0||T==1?fl*3+.6:T==2?Math.max(5,Math.min(13,g*.8||6.5)):T==3?3.6:T==5?2.8:T==6?Math.max(6.6,Math.min(15.6,fl*3+.6)):T==7?Math.max(4.2,Math.min(18.6,fl*3+.6)):fl*3;b.T=T;b.h=h}
+let syn=0;for(const e of []){if(e.c<3||e.c>7||e.br||e.link||e.unp&&e.c>6)continue;for(let s=14;s<e.len-12;s+=17){let i=0;while(e.s[i+1]<s)i++;const a=e.p[i],b=e.p[i+1],l=e.s[i+1]-e.s[i],t=(s-e.s[i])/l,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;const L0=lb(x,z);if(!L0||e.r[i]>1)continue;const gi=Math.round((x-X0)/C),gj=Math.round((z-Z0)/C);if(dens[gj*W+gi]>14)continue;
  for(const sd of[1,-1]){if(rnd()<.42)continue;const w=4.2+rnd()*2,d=3.8+rnd()*1.6,off=e.w/2+3.5+rnd()*4+d,cx=x-dz*sd*off,cz=z+dx*sd*off;const lu=lc(cx,cz);if(lu==1||lu==2||lu==9||lu==7)continue;const R=Math.hypot(w,d);if(nearB(cx,cz,R+2))continue;const n=near(cx,cz,R+8);if(n&&n.d<n.e.w/2+R*.85)continue;if(fuel.some(f=>Math.hypot(f.x-cx,f.z-cz)<38)||mosques.some(m=>Math.hypot(m[0]-cx,m[1]-cz)<m[2]*.8+12))continue;
   const p=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([u,v])=>[cx+dx*u-dz*v,cz+dz*u+dx*v]);const nb={p,A:4*w*d,c:[cx,cz],T:0,h:rnd()<.5?3.5:6.4};if(area(p)<0)p.reverse();BB.push(nb);addB(nb);syn++}}}
 log('synth houses',syn);

@@ -9,3 +9,5 @@ android/.gradle/
 android/build/
 android/app/build/
 web/game.js
+YAPILACAK.md
+tools/bake/out.js

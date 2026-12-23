@@ -1,0 +1,7 @@
+// uydu renk haritası (yerel koordinatta)
+import fs from 'fs';import sharp from 'sharp';
+const lat0=41.19,lon0=28.2,KX=Math.cos(lat0*Math.PI/180)*111320,KZ=111050;const P=(la,lo)=>[(lo-lon0)*KX,-(la-lat0)*KZ];const[X0,Z0]=P(41.37,27.93),[X1,Z1]=P(41.022,28.468);const C=40,W=Math.floor((X1-X0)/C)+1,H=Math.floor((Z1-Z0)/C)+1;
+const z=14,n=2**z,tx=l=>(l+180)/360*n,ty=l=>{const s=Math.sin(l*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n};const a0=Math.floor(tx(27.93)),a1=Math.floor(tx(28.468)),b0=Math.floor(ty(41.37)),b1=Math.floor(ty(41.022));const mw=(a1-a0+1)*256,mh=(b1-b0+1)*256,M=Buffer.alloc(mw*mh*3);
+for(let y=b0;y<=b1;y++)for(let x=a0;x<=a1;x++){const d=await sharp(`raw/s2/${x}_${y}.jpg`).removeAlpha().raw().toBuffer();for(let q=0;q<256;q++)d.copy(M,(((y-b0)*256+q)*mw+(x-a0)*256)*3,q*768,q*768+768)}
+const OW=4096,OH=Math.round(OW*(H*C)/(W*C)),O=Buffer.alloc(OW*OH*3);for(let j=0;j<OH;j++){const la=lat0-(Z0+(j+.5)/OH*H*C)/KZ,v=(ty(la)-b0)*256-.5;for(let i=0;i<OW;i++){const lo=lon0+(X0+(i+.5)/OW*W*C)/KX,u=(tx(lo)-a0)*256-.5;const x=Math.max(0,Math.min(mw-2,u|0)),y=Math.max(0,Math.min(mh-2,v|0)),f=u-x,e=v-y;for(let k=0;k<3;k++){const p=(y*mw+x)*3+k;O[(j*OW+i)*3+k]=(M[p]*(1-f)+M[p+3]*f)*(1-e)+(M[p+mw*3]*(1-f)+M[p+mw*3+3]*f)*e}}}
+await sharp(O,{raw:{width:OW,height:OH,channels:3}}).jpeg({quality:88}).toFile('web/data/sat.jpg');await sharp(O,{raw:{width:OW,height:OH,channels:3}}).resize(1000).jpeg().toFile('raw/sat_s.jpg');console.log('sat',OW,OH,fs.statSync('web/data/sat.jpg').size/1e6);

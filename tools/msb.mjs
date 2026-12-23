@@ -1,0 +1,4 @@
+// Microsoft Global ML Building Footprints (ODbL) -> alan içi binalar
+import fs from 'fs';import zlib from 'zlib';import readline from 'readline';
+const out=[];let hn=0;await Promise.all(fs.readdirSync('raw/ms').map(async f=>{const rl=readline.createInterface({input:fs.createReadStream('raw/ms/'+f).pipe(zlib.createGunzip())});for await(const l of rl){const m=l.match(/\[\[\[?\[?(-?[\d.]+),\s*(-?[\d.]+)/);if(!m)continue;if(+m[1]<27.75||+m[1]>28.6||+m[2]<40.9||+m[2]>41.5)continue;const j=JSON.parse(l);const c=j.geometry.coordinates;const r=j.geometry.type=='Polygon'?c[0]:c[0][0];if(j.properties.height>0)hn++;out.push([+(j.properties.height||0).toFixed(1),r.map(p=>[+p[1].toFixed(7),+p[0].toFixed(7)])])}}));
+fs.writeFileSync('raw/msb.json',JSON.stringify(out));console.log(out.length,'yukseklikli',hn);
