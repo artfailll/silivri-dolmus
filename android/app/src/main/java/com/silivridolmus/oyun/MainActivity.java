@@ -32,7 +32,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-/** Oyunu paket içindeki dosyalardan açar; internet izni yoktur. */
+/** Oyunu paket içindeki dosyalardan açar; internet yalnızca canlı radyo içindir. */
 public class MainActivity extends Activity {
     private static final String HOST = "oyun.silivridolmus.local";
     private static final String START = "https://" + HOST + "/index.html";
@@ -118,7 +118,7 @@ public class MainActivity extends Activity {
     private WebResourceResponse asset(String p) {
         if (p == null || p.equals("/")) p = "/index.html";
         String mime = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".css") ? "text/css"
-                : p.endsWith(".json") ? "application/json" : p.endsWith(".png") ? "image/png" : "application/octet-stream";
+                : p.endsWith(".json") ? "application/json" : p.endsWith(".png") ? "image/png" : p.endsWith(".jpg") ? "image/jpeg" : p.endsWith(".ttf") ? "font/ttf" : p.endsWith(".glb") ? "model/gltf-binary" : "application/octet-stream";
         Map<String, String> h = new HashMap<>();
         h.put("Cache-Control", "no-store");
         try {

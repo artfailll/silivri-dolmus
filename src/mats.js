@@ -19,12 +19,13 @@ export async function initMats(Q,prog){STD=Q.std!==0;const an=Q.an||4,noise=M.no
    fh:FH+`uniform highp sampler2D uLand;uniform sampler2D uSat;uniform highp vec4 uO,uO2;const vec3 mG=vec3(.31,.227,.1),mS=vec3(.181,.105,.0137),mM=vec3(.162,.104,.054);`,
    f:`highp vec2 w=vW.xz;vec4 n1=texture2D(uNoise,w*.0021),n2=texture2D(uNoise,w*.019),n3=texture2D(uNoise,w*.13);
    highp vec2 lw=w+(n2.rg-.5)*22.;float cl=floor(texture2D(uLand,(lw-uO.xy)/uO.zw).r*255.+.5);float dist=length(vW-cameraPosition);
-   vec3 s=texture2D(uSat,(w+(n3.rg-.5)*9.-uO2.xy)/uO2.zw).rgb;float lum=dot(s,vec3(.3,.6,.1));s=mix(vec3(lum),s,1.3)*2.45;s=mix(s,vec3(.23,.2,.13),.22);
+   vec3 s=texture2D(uSat,(w+(n3.rg-.5)*9.-uO2.xy)/uO2.zw).rgb;float lum=dot(s,vec3(.3,.6,.1));s=mix(vec3(lum),s,1.42)*2.2;s=mix(s,vec3(.23,.2,.13),.22);
    float gr=clamp((s.g-s.r)*9.+.42,0.,1.);if(cl>1.5&&cl<2.5)s=vec3(.03,.06,.07);
    if(cl>2.5&&cl<3.5)s=s*.3+vec3(.13,.115,.055);else s.b*=1.-.3*clamp((s.b-s.r)*8.,0.,1.);float la=15.,lb=2.;vec3 ma=mG,mb=mM;float bl=1.-gr;
+   if(cl<.5)s=s*.8*mix(vec3(1.),vec3(.8,.95,.62),n2.r*.8);
    if(cl>2.5&&cl<3.5||cl>7.5&&cl<8.5){la=14.;ma=mS;bl=.35+.3*n2.r;}
    else if(cl>5.5&&cl<6.5){bl=.08;s=mix(s,vec3(.12,.19,.05),.55);}
-   else if(cl>3.5&&cl<5.5||cl>9.5&&cl<10.5){lb=cl>4.5&&cl<5.5?5.:2.;mb=cl>4.5&&cl<5.5?vec3(.22,.217,.18):mM;s=mix(s*.86,mix(vec3(.2,.21,.1),vec3(.3,.26,.2),n2.g),.5);bl=smoothstep(.35,.65,n2.r*.7+n3.g*.3);}
+   else if(cl>3.5&&cl<5.5||cl>9.5&&cl<10.5){lb=cl>4.5&&cl<5.5?5.:2.;mb=cl>4.5&&cl<5.5?vec3(.22,.217,.18):mM;if(cl<4.5||cl>9.5)s=mix(s*.62,mix(vec3(.13,.165,.06),vec3(.215,.175,.115),smoothstep(.3,.7,n2.g)),.66);else s=mix(s*.7,vec3(.2,.195,.17),.5);bl=smoothstep(.42,.72,n2.g*.75+n3.g*.25);}
    else if(cl>6.5&&cl<7.5||cl>.5&&cl<1.5){la=16.;ma=vec3(.07,.058,.025);bl=.0;s=mix(s,vec3(.62,.5,.33),.7);}
    else if(cl>8.5&&cl<9.5){bl=.5;}
    bl=smoothstep(.2,.8,bl+(n3.b-.5)*.9);
