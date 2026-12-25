@@ -3,23 +3,54 @@ on: { push: { branches: [ariza] } }
 permissions: { contents: read }
 jobs:
   dene:
+    name: ${{ matrix.ad }}
     runs-on: ubuntu-latest
     timeout-minutes: 14
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { ad: a-f17ee11, ref: f17ee11, yama: '' }
-          - { ad: b-7198026, ref: '7198026', yama: '' }
-          - { ad: c-son, ref: main, yama: '' }
-          - { ad: d-son-tekrar, ref: main, yama: '' }
-          - { ad: e-cephesiz, ref: main, yama: 'sed -i "s/fd:85,/fd:-999,/;s/fd:125,/fd:-999,/" src/main.js' }
-          - { ad: f-eskiboyut, ref: main, yama: 'sed -i "s/if(rz){/if(0){/" src/main.js; sed -i "s/rz=1/rn.setPixelRatio(pr),size()/g" src/main.js' }
+          - ad: a-6c6f4b4
+            ref: 6c6f4b487b12f96215fa6910a5cce03bf9af72c2
+            gpu: swiftshader_indirect
+            yama: ""
+          - ad: b-f17ee11
+            ref: f17ee11385c972ba97771e683fe0ec148e1c8c08
+            gpu: swiftshader_indirect
+            yama: ""
+          - ad: c-7198026
+            ref: 7198026faeebd46f9493827a823eacd60731cd07
+            gpu: swiftshader_indirect
+            yama: ""
+          - ad: d-sessiz
+            ref: main
+            gpu: swiftshader_indirect
+            yama: "sed -i 's/init(){if(A){/init(){return;if(A){/' src/audio.js"
+          - ad: e-gostergesiz
+            ref: main
+            gpu: swiftshader_indirect
+            yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/' src/main.js"
+          - ad: f-arayuzsuz
+            ref: main
+            gpu: swiftshader_indirect
+            yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/;s/function minimap(){/function minimap(){return;/' src/main.js; echo '#hud{display:none!important}' >> web/style.css"
+          - ad: g-efektsiz
+            ref: main
+            gpu: swiftshader_indirect
+            yama: "sed -i 's/ test(){const r=this.rn/ test(){return this.off=1,this.log=[\"x\"],false;const r=this.rn/' src/post.js"
+          - ad: h-eskipost
+            ref: main
+            gpu: swiftshader_indirect
+            yama: "git show 6c6f4b487b12f96215fa6910a5cce03bf9af72c2:src/post.js > src/post.js"
+          - ad: i-baskagpu
+            ref: main
+            gpu: swangle_indirect
+            yama: ""
     steps:
       - uses: actions/checkout@v4
         with: { path: alet }
       - uses: actions/checkout@v4
-        with: { ref: '${{ matrix.ref }}', path: oyun }
+        with: { ref: '${{ matrix.ref }}', path: oyun, fetch-depth: 0 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: actions/setup-node@v4
@@ -37,6 +68,7 @@ jobs:
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo apt-get install -y gdb >/dev/null 2>&1 || true
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -47,7 +79,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot
           script: bash alet/tools/ariza.sh
       - if: always()
         uses: actions/upload-artifact@v4

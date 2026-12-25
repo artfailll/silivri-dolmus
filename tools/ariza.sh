@@ -8,7 +8,9 @@ $A shell am start -W -n $P/.MainActivity --ei q 0
 bek() { for i in $(seq $(($2/3))); do grep -q "$1" ekran/tam.txt && { echo "tamam $1 $((i*3))sn"; return 0; }; sleep 3; done; echo "OLMADI $1"; return 1; }
 bek HAZIR 200 && bek '"m":"menu"' 60; sleep 4
 echo "DOKUN $(date +%T)"; $A shell input tap 480 430 || echo "adb donuk"
-bek '"m":"drive"' 90; S=$?
+bek '"m":"drive"' 60; S=$?
+# kilitlenmenin yerini öykünücünün kendi iş parçacıklarından oku
+[ $S = 0 ] || timeout 90 sudo gdb -p $(pgrep -f qemu-system | head -1) -batch -ex 'set pagination off' -ex 'thread apply all bt 14' > ekran/yigin.txt 2>&1
 [ $S = 0 ] && { timeout 40 adb shell input swipe 2230 885 2230 885 20000; sleep 25; }
 $A exec-out screencap -p > ekran/son.png || echo "ekran alınamadı"
 echo "süreç: $($A shell pidof $P)"
