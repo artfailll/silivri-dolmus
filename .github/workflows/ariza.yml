@@ -10,19 +10,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: son1, ref: 'main', hedef: default, yama: "" }
-          - { ad: son2, ref: 'main', hedef: default, yama: "" }
-          - { ad: son3, ref: 'main', hedef: default, yama: "" }
-          - { ad: son4, ref: 'main', hedef: default, yama: "" }
-          - { ad: arayuzsuz1, ref: 'main', hedef: default, yama: "echo '#hud{display:none!important}' >> web/style.css" }
-          - { ad: arayuzsuz2, ref: 'main', hedef: default, yama: "echo '#hud{display:none!important}' >> web/style.css" }
-          - { ad: arayuzsuz3, ref: 'main', hedef: default, yama: "echo '#hud{display:none!important}' >> web/style.css" }
-          - { ad: eski1, ref: '6c6f4b487b12f96215fa6910a5cce03bf9af72c2', hedef: default, yama: "" }
-          - { ad: eski2, ref: '6c6f4b487b12f96215fa6910a5cce03bf9af72c2', hedef: default, yama: "" }
-          - { ad: onceki1, ref: '7198026faeebd46f9493827a823eacd60731cd07', hedef: default, yama: "" }
-          - { ad: onceki2, ref: '7198026faeebd46f9493827a823eacd60731cd07', hedef: default, yama: "" }
-          - { ad: google1, ref: 'main', hedef: google_apis, yama: "" }
-          - { ad: google2, ref: 'main', hedef: google_apis, yama: "" }
+          - { ad: duzeltme1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: duzeltme2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: duzeltme3, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: duzeltme4, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: duzeltme5, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: golgesiz1, ref: main, hedef: default, yama: "sed -i -E 's/filter:drop-shadow\\(0 calc\\(var\\(--u\\)\\*[0-9.]+\\) calc\\(var\\(--u\\)\\*[0-9.]+\\) #000a\\)//g' web/style.css" }
+          - { ad: golgesiz2, ref: main, hedef: default, yama: "sed -i -E 's/filter:drop-shadow\\(0 calc\\(var\\(--u\\)\\*[0-9.]+\\) calc\\(var\\(--u\\)\\*[0-9.]+\\) #000a\\)//g' web/style.css" }
+          - { ad: maskesiz1, ref: main, hedef: default, yama: "sed -i -E 's/-webkit-mask:radial-gradient[^;]*;mask:radial-gradient[^}]*//' web/style.css" }
+          - { ad: maskesiz2, ref: main, hedef: default, yama: "sed -i -E 's/-webkit-mask:radial-gradient[^;]*;mask:radial-gradient[^}]*//' web/style.css" }
+          - { ad: katmansiz1, ref: main, hedef: default, yama: "sed -i 's/;will-change:transform}/}/' web/style.css" }
+          - { ad: katmansiz2, ref: main, hedef: default, yama: "sed -i 's/;will-change:transform}/}/' web/style.css" }
+          - { ad: gostergesiz1, ref: main, hedef: default, yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/' src/main.js" }
+          - { ad: gostergesiz2, ref: main, hedef: default, yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/' src/main.js" }
     steps:
       - uses: actions/checkout@v4
         with: { path: alet }
