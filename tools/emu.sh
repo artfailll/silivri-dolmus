@@ -4,6 +4,8 @@ mkdir -p ekran
 P=com.silivridolmus.oyun
 adb install -r SilivriDolmus.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
+# sanal telefonun kendi uygulamaları donunca çıkan uyarı dokunuşu yutmasın (oyunun donması aşağıda ayrıca aranır)
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb shell am start -W -n $P/.MainActivity --ei q 0
 G() { adb logcat -d -s SilivriDolmus:* chromium:* AndroidRuntime:* > ekran/log.txt; }
@@ -28,4 +30,5 @@ adb shell input keyevent BACK
 bekle '"m":"pause"' 90 || exit 1
 ss 4-mola
 if grep -q "FATAL EXCEPTION" ekran/log.txt; then exit 1; fi
+if adb logcat -d -s ActivityManager:E | grep -q "ANR in $P"; then echo "OLMADI: oyun dondu"; exit 1; fi
 test -n "$(adb shell pidof $P)"
