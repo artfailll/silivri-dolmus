@@ -1,5 +1,9 @@
 import * as T from 'three';
+export const sph=p=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let i=0;i<p.length;i++){const k=i%3,v=p[i];if(v<a[k])a[k]=v;if(v>b[k])b[k]=v}return[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/2]};
+// sıkı diziler: normal 4 bayt, renk 4 bayt
+export const pack=(p,n,c,uv,l,i)=>{const k=p.length/3,N=new Int8Array(k*4);for(let q=0;q<k;q++){N[q*4]=Math.round(n[q*3]*127);N[q*4+1]=Math.round(n[q*3+1]*127);N[q*4+2]=Math.round(n[q*3+2]*127)}let C=null;if(c){C=new Uint8Array(k*4);for(let q=0;q<k;q++){for(let j=0;j<3;j++)C[q*4+j]=Math.min(255,Math.round(c[q*3+j]*255));C[q*4+3]=255}}return{p:new Float32Array(p),n:N,c:C,uv:uv&&new Float32Array(uv),l:l&&new Float32Array(l),i:k>65535?new Uint32Array(i):new Uint16Array(i),s:sph(p)}};
 export class GB{constructor(uv=true){this.p=[];this.n=[];this.c=[];this.i=[];this.uv=uv?[]:null;this.l=uv?[]:null;this.k=0}
+  raw(){return pack(this.p,this.n,this.c,this.uv,this.l,this.i)}
   v(x,y,z,nx,ny,nz,r,g,b,u,v,l){this.p.push(x,y,z);this.n.push(nx,ny,nz);this.c.push(r,g,b);if(this.uv){this.uv.push(u,v);this.l.push(l)}return this.k++}
   quad(a,b,c,d){this.i.push(a,b,c,a,c,d)}
   // a,b,c,d saat yönü tersine (dıştan)

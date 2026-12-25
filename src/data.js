@@ -3,8 +3,9 @@ export const D={};
 export const CH=400;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export async function loadData(prog){
-  const get=async(f,b)=>{const r=await fetch('data/'+f);if(!r.ok)throw new Error(f+' '+r.status);const v=b?await r.arrayBuffer():await r.json();prog();return v};
-  const [m,h,land,lab,road,bld]=await Promise.all([get('map.json'),get('h.bin',1),get('land.bin',1),get('lab.bin',1),get('road.bin',1),get('bld.bin',1)]);
+  const get=async(f,b)=>{const r=await fetch('data/'+f);if(!r.ok)throw new Error(f+' '+r.status);const v=b?await r.arrayBuffer():await r.text();prog();return v};
+  const raw=await Promise.all([get('map.json'),get('h.bin',1),get('land.bin',1),get('lab.bin',1),get('road.bin',1),get('bld.bin',1)]);return raw}
+export function buildData([mt,h,land,lab,road,bld]){const m=JSON.parse(mt);
   Object.assign(D,m);D.h=new Int16Array(h);D.land=new Uint8Array(land);D.lab=new Uint8Array(lab);
   D.rp=new Float32Array(road,0,m.np*3);D.rf=new Uint8Array(road,m.np*12,m.np);
   D.bh=new Float32Array(bld,0,m.nb*3);D.bm=new Uint8Array(bld,m.nb*12,m.nb*4);D.bv=new Int16Array(bld,m.nb*16,m.nbv);

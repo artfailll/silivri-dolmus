@@ -1,4 +1,3 @@
-import * as T from 'three';import {cv} from './tex.js';
 const F='"Overpass","Roboto Condensed",Arial,sans-serif',FC='"Roboto Condensed","Arial Narrow",Arial,sans-serif';
 // KGM üçgen uyarı levhası
 const tri=(g,W,H,fl)=>{const p=(m)=>{const c=W*.5,r=W*.09;const P=fl?[[W-m,m*.7],[c,H-m*1.25],[m,m*.7]]:[[c,m*1.25],[W-m,H-m*.7],[m,H-m*.7]];g.beginPath();for(let i=0;i<3;i++){const a=P[(i+2)%3],b=P[i],q=P[(i+1)%3];const A=[(a[0]+b[0])/2,(a[1]+b[1])/2];i?0:g.moveTo(...A);g.arcTo(b[0],b[1],(b[0]+q[0])/2,(b[1]+q[1])/2,r)}g.closePath()};p(1);g.fillStyle='#c8141b';g.fill();p(W*.135);g.fillStyle='#fbfbf8';g.fill()};
@@ -30,6 +29,5 @@ export function signSpec(s){switch(s.t){
 // parça başına atlas
 export class Atlas{constructor(){this.items=[];this.keys=new Map()}
  add(sp){let it=this.keys.get(sp.key);if(!it){it={sp,W:Math.max(8,Math.round(sp.w*sp.pm)),H:Math.max(8,Math.round(sp.h*sp.pm))};this.items.push(it);this.keys.set(sp.key,it)}return it}
- build(){const A=this.items.slice().sort((a,b)=>b.H-a.H);if(!A.length)return null;const tot=A.reduce((s,a)=>s+(a.W+4)*(a.H+4),0);const W=tot>300000?1024:512;let x=2,y=2,rh=0;for(const a of A){if(a.W>W-4){a.H=a.H*(W-4)/a.W|0;a.W=W-4;}if(x+a.W+2>W){x=2;y+=rh+4;rh=0}a.x=x;a.y=y;x+=a.W+4;rh=Math.max(rh,a.H)}let H=64;while(H<y+rh+2)H*=2;H=Math.min(H,2048);
-  const c=cv(W,H),g=c.getContext('2d');for(const a of A){if(a.y+a.H>H)continue;g.save();g.translate(a.x,a.y);const W0=Math.round(a.sp.w*a.sp.pm);if(W0!=a.W)g.scale(a.W/W0,a.W/W0);a.sp.draw(g,W0,Math.round(a.sp.h*a.sp.pm));g.restore();a.u0=a.x/W;a.u1=(a.x+a.W)/W;a.v1=1-a.y/H;a.v0=1-(a.y+a.H)/H}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t}}
+ layout(){const A=this.items.slice().sort((a,b)=>b.H-a.H);const tot=A.reduce((s,a)=>s+(a.W+4)*(a.H+4),0);const W=tot>300000?1024:512;let x=2,y=2,rh=0;for(const a of A){if(a.W>W-4){a.H=a.H*(W-4)/a.W|0;a.W=W-4;}if(x+a.W+2>W){x=2;y+=rh+4;rh=0}a.x=x;a.y=y;x+=a.W+4;rh=Math.max(rh,a.H)}let H=64;while(H<y+rh+2)H*=2;H=Math.min(H,2048);
+  for(const a of A){a.u0=a.x/W;a.u1=(a.x+a.W)/W;a.v1=1-a.y/H;a.v0=1-(a.y+a.H)/H}return{W,H,it:A.map(a=>({src:a.sp.src,W:a.W,H:a.H,x:a.x,y:a.y}))}}}

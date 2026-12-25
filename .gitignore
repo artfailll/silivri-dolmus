@@ -11,3 +11,5 @@ android/app/build/
 web/game.js
 YAPILACAK.md
 tools/bake/out.js
+web/prof.js
+web/worker.js
