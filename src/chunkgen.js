@@ -7,6 +7,15 @@ function ptN(e,k){const R=D.rp,o=e.o,i=(o+k)*3;let ax=0,az=0,bx=0,bz=0;if(k>0){a
 export function endCut(e,end){const K=end?'_cb':'_ca';if(e[K]!=null)return e[K];const A=D.adj[end?e.b:e.a].filter(v=>v>>1!=e.i).map(v=>D.E[v>>1]);const o=A.filter(q=>q.c<=7);let c=0;if(o.length>=2||o.length==1&&A.length==1&&o[0].c!=e.c&&o[0].c<e.c){const same=o.some(q=>q.c==e.c);const big=o.filter(q=>q.c!=e.c||!same||o.length>1);if(e.c<=3&&same&&o.every(q=>q.c==e.c||q.c>=6||q.link))c=0;else c=Math.min(14,Math.max(...big.map(q=>q.w/2))+2)}return e[K]=c}
 const rl=e=>e.c==9||e.unp?2:e.c>=6&&(e.c==7||hash(e.nm*7+e.a,3)<.55)?1:0;const PER=[5,4,8,2,5,4,8,4];
 const WHITE=[1,1,1];const TOWN=(x,z)=>{const l=labAt(x,z);return l>0&&D.pl[l-1]?.k=='t'};
+const P0=['#f3ead6','#f0d9b5','#e9c9a4','#f4f1ea','#d9e4e2','#f2dccb','#e6e0c8','#dfe6d3','#f6e7a8','#e8b9a0','#cfd9e3','#ffffff','#e4d3bd'].map(hex);
+function bInfo(b,ox,oz){const x0=D.bh[b*3]-ox,z0=D.bh[b*3+1]-oz,h=D.bh[b*3+2],t=D.bm[b*4],n=D.bm[b*4+1],sd=D.bm[b*4+2],o=D.bo[b],V=[];let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const x=x0+D.bv[o+i*2]/20,z=z0+D.bv[o+i*2+1]/20;V.push([x,z]);const y=hAt(x+ox,z+oz);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+  const pt=32*(t==2||t==3?0:sd>>3&3),vil=!TOWN(x0+ox,z0+oz),ly=t==0?(vil?[0,1,15,0,15,1][sd%6]:[0,1,13,3,0,13][sd%6]):t==1?[2,3,12,13,14,2,12][sd%7]:t==2?4:t==3?5:t==5?11:t==6?7:t==7?(h>8?10:6):0;
+  return{V,n,h,t,sd,lo,hi,pt,ly,y0:lo-.4,y1:(lo+hi)/2+h,g0:(lo+hi)/2,col:t==2?[.9,.93,.96]:t==3?WHITE:P0[sd%P0.length],shop:(t==1||t==7)&&h>5,hip:n==4&&(t==0||t==1&&sd%3||t==6)||n==4&&t==2}}
+// duvar yola mı bakıyor (3B parçalar yalnız bunlara)
+const yolda=(ox,oz,a,q,nx,nz)=>{const x=(a[0]+q[0])/2+ox,z=(a[1]+q[1])/2+oz,r=nearRoad(x+nx*7,z+nz*7,19,e=>e.c<=8);return!!r&&(r.x-x)*nx+(r.z-z)*nz>0};
+const uvOf=(l,sd)=>({uu:l<2.2?0:Math.max(1,Math.round(l/3.2))/2,of:(sd>>1&1)*.5});
+// balkon yerleri: [x0,x1,korkuluk üstü,döşeme üstü,derinlik,tür]
+const BLK={2:[[94,246,80,112,1.15,0]],12:[[94,246,80,112,1.2,1]],14:[[14,242,80,112,1.25,2]],13:[[20,88,74,108,.3,0],[144,212,74,108,.3,0]]},PNC={0:[[34,92,36,94],[162,220,36,94]],1:[[40,86,30,98],[168,214,30,98]],15:[[44,84,40,94],[164,204,40,94]],3:[[24,108,30,92],[152,236,30,92]],7:[[16,114,28,94],[142,240,28,94]]};
 export class Gen{
   constructor(k){this.k=k;this.i=k%D.cw;this.j=k/D.cw|0;this.x=D.X0+this.i*CH;this.z=D.Z0+this.j*CH;this.out=[]}
   mesh(gb,m,o={}){if(gb.k)this.out.push({t:'m',m,...gb.raw(),cs:!!o.cs,ro:o.ro||0})}
@@ -44,13 +53,12 @@ export class Gen{
     this.mesh(A,'road',{ro:1});this.mesh(B,'mark',{ro:2});this.mesh(W,'wall',{cs:1});yield;
     const rs=D.cRail[this.k];if(rs){const G=new GB;for(const i of rs){const[x0,z0,x1,z1]=D.railS[i],l=Math.hypot(x1-x0,z1-z0),dx=(x1-x0)/l,dz=(z1-z0)/l;const q=(x,z,o,y)=>[x-dz*o-ox,hAt(x,z)+y,z+dx*o-oz];const fl=(o0,o1,y,l0,c)=>{const v=[q(x0,z0,o0,y),q(x0,z0,o1,y),q(x1,z1,o1,y),q(x1,z1,o0,y)];G.face(v,[0,1,0],c,v.map(p=>[p[0]/4,p[2]/4]),l0)};fl(-1.9,1.9,.1,5,[.75,.72,.7]);for(let t=0;t<l;t+=1.6){const x=x0+dx*t,z=z0+dz*t;const v=[q(x,z,-1.2,.13),q(x,z,1.2,.13),q(x+dx*.35,z+dz*.35,1.2,.13),q(x+dx*.35,z+dz*.35,-1.2,.13)];G.face(v,[0,1,0],[.9,.88,.84],v.map(p=>[p[0]/4,p[2]/4]),4)}fl(-.78,-.68,.2,7,[.8,.7,.62]);fl(.68,.78,.2,7,[.8,.7,.62])}this.mesh(G,'road')}yield}
   *blds(){const L=D.cB[this.k];if(!L)return;const G=new GB;let c=0;
-    const P0=['#f3ead6','#f0d9b5','#e9c9a4','#f4f1ea','#d9e4e2','#f2dccb','#e6e0c8','#dfe6d3','#f6e7a8','#e8b9a0','#cfd9e3','#ffffff','#e4d3bd'].map(hex),RF=['#ffffff','#f2d6c8','#d9b5a4','#e8c2ae'].map(hex);
-    for(const b of L){const x0=D.bh[b*3]-this.x,z0=D.bh[b*3+1]-this.z,h=D.bh[b*3+2],t=D.bm[b*4],n=D.bm[b*4+1],sd=D.bm[b*4+2],o=D.bo[b],V=[];let lo=1e9,hi=-1e9;for(let i=0;i<n;i++){const x=x0+D.bv[o+i*2]/20,z=z0+D.bv[o+i*2+1]/20;V.push([x,z]);const y=hAt(x+this.x,z+this.z);lo=Math.min(lo,y);hi=Math.max(hi,y)}
-      const y0=lo-.4,y1=(lo*.5+hi*.5)+h;const pt=32*(t==2||t==3?0:sd>>3&3),vil=!TOWN(x0+this.x,z0+this.z);const lay=pt+(t==0?(vil?[0,1,15,0,15,1][sd%6]:[0,1,13,3,0,13][sd%6]):t==1?[2,3,12,13,14,2,12][sd%7]:t==2?4:t==3?5:t==5?11:t==6?7:t==7?(h>8?10:6):0);const col=t==2?[.9,.93,.96]:t==3?WHITE:P0[sd%P0.length];const shop=(t==1||t==7)&&h>5;const g0=(lo+hi)/2;
-      for(let i=0;i<n;i++){const a=V[i],q=V[(i+1)%n],l=Math.hypot(q[0]-a[0],q[1]-a[1]);if(l<.1)continue;const nx=(q[1]-a[1])/l,nz=-(q[0]-a[0])/l;const rep=l<2.2?0:Math.max(1,Math.round(l/3.2))/2;const ly=rep?lay:pt+11;const uu=rep||.3,of=(sd>>1&1)*.5;
+    const RF=['#ffffff','#f2d6c8','#d9b5a4','#e8c2ae'].map(hex);
+    for(const b of L){const{V,n,t,sd,lo,hi,h,pt,ly:l0,y0,y1,g0,col,shop,hip}=bInfo(b,this.x,this.z),lay=pt+l0;
+      for(let i=0;i<n;i++){const a=V[i],q=V[(i+1)%n],l=Math.hypot(q[0]-a[0],q[1]-a[1]);if(l<.1)continue;const nx=(q[1]-a[1])/l,nz=-(q[0]-a[0])/l;const{uu:rep,of}=uvOf(l,sd);const ly=rep?lay+(BLK[l0]&&yolda(this.x,this.z,a,q,nx,nz)?128:0):pt+11;const uu=rep||.3;
         const F=(ya,yb,va,vb,la,cc)=>G.face([[q[0],ya,q[1]],[a[0],ya,a[1]],[a[0],yb,a[1]],[q[0],yb,q[1]]],[nx,0,nz],cc,[[of,va],[of+uu,va],[of+uu,vb],[of,vb]].map(w=>[w[0],1-w[1]]),la);
         if(shop&&rep){const ys=g0+3.2;F(y0,ys,(y0-g0)/3.2,1,pt+6,col);if(y1>ys+.5)F(ys,y1,0,(y1-ys)/6,ly,col)}else F(y0,y1,(y0-g0)/6,(y1-g0)/6,ly,col)}
-      const C=[V.reduce((s,v)=>s+v[0],0)/n,V.reduce((s,v)=>s+v[1],0)/n];const hip=(n==4)&&(t==0||t==1&&sd%3||t==6)||n==4&&t==2;
+      const C=[V.reduce((s,v)=>s+v[0],0)/n,V.reduce((s,v)=>s+v[1],0)/n];
       if(hip){const e1=Math.hypot(V[1][0]-V[0][0],V[1][1]-V[0][1])+Math.hypot(V[3][0]-V[2][0],V[3][1]-V[2][1]),e2=Math.hypot(V[2][0]-V[1][0],V[2][1]-V[1][1])+Math.hypot(V[0][0]-V[3][0],V[0][1]-V[3][1]);const r=e1>=e2?[0,1,2,3]:[1,2,3,0],Sx=Math.min(e1,e2)/2,ov=t==2?.15:.45,E=r.map(i=>{const dx=V[i][0]-C[0],dz=V[i][1]-C[1],m=Math.hypot(dx,dz);return[V[i][0]+dx/m*ov,V[i][1]+dz/m*ov]});const rh=t==2?Math.min(2,Sx*.12):Math.min(3.2,Sx*.27),ye=y1-.12,yr=y1+rh;const m1=[(E[1][0]+E[2][0])/2,(E[1][1]+E[2][1])/2],m0=[(E[3][0]+E[0][0])/2,(E[3][1]+E[0][1])/2],Lr=Math.hypot(m1[0]-m0[0],m1[1]-m0[1]),ins=t==2?0:sd%4==0?0:Math.min(.48,Sx*.45/Lr);const A=[m0[0]+(m1[0]-m0[0])*ins,m0[1]+(m1[1]-m0[1])*ins],B=[m1[0]+(m0[0]-m1[0])*ins,m1[1]+(m0[1]-m1[1])*ins];const rl=t==2?4:8,rc=t==2?[.75,.8,.85]:RF[sd%4];
         const tri=(p)=>{const u=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]],v=[p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]];let N=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];let l=Math.hypot(...N)||1;if(N[1]<0)l=-l;N=N.map(q=>q/l);const ed=[p[1][0]-p[0][0],p[1][2]-p[0][2]],el=Math.hypot(...ed)||1;const id=p.map(w=>{const dx=w[0]-p[0][0],dz=w[2]-p[0][2];return G.v(w[0],w[1],w[2],N[0],N[1],N[2],...rc,(dx*ed[0]+dz*ed[1])/el/4,Math.abs(dx*ed[1]-dz*ed[0])/el/4,rl)});if(l<0)id.reverse();G.i.push(id[0],id[1],id[2]);if(id.length>3)G.i.push(id[0],id[2],id[3])};
         const e3=i=>[E[i][0],ye,E[i][1]],a3=[A[0],yr,A[1]],b3=[B[0],yr,B[1]];tri([e3(0),e3(1),b3,a3]);tri([e3(2),e3(3),a3,b3]);tri([e3(1),e3(2),b3]);tri([e3(3),e3(0),a3]);G.face([e3(0),e3(3),e3(2),e3(1)].map(v=>[v[0],v[1]-.02,v[2]]),[0,-1,0],[.5,.48,.45],null,11);
@@ -59,6 +67,42 @@ export class Gen{
         if(t==1||t==6||t==7){const k=G.k;G.box(C[0],y1,C[1],2.6,2.2,2.6,[.85,.82,.76]);for(let q=k;q<G.k;q++)G.l[q]=11}if(t==1&&sd%2){const k=G.k;G.box(C[0]+2.2,y1,C[1],1.6,.9,.7,[.8,.83,.86]);for(let q=k;q<G.k;q++)G.l[q]=11}}
       if((++c&15)==0)yield}
     this.mesh(G,'bld',{cs:1});yield}
+  // cephe parçaları: balkon, kapı, tente, denizlik, saçak, güneş enerjisi
+  *cephe(){const L=D.cB[this.k];if(!L)return;const TK={},az=!!Q.az;let G,c=0;const DM=[.13,.14,.15],KP=['#4a2f1f','#2f3a40','#5a3a22','#3c4a3a','#6a6d70'].map(hex),TN=['#a3262a','#1f4f8f','#1f6b45','#c9861a','#e8e2d2','#6b2a4a'].map(hex);
+    for(const b of L){const B=bInfo(b,this.x,this.z),{V,n,t,sd,ly,y1,g0,col,shop,hip}=B;if(t==3||t==5)continue;{const x=D.bh[b*3]-this.x,z=D.bh[b*3+1]-this.z,k=clamp(z/100|0,0,3)*4+clamp(x/100|0,0,3);G=TK[k]||(TK[k]=new GB(false))}const base=shop?g0+3.2:g0;let kapi=0;
+      const wc=[col[0]*.62,col[1]*.61,col[2]*.58],ac=[.7,.69,.66];
+      for(let i=0;i<n;i++){const a=V[i],q=V[(i+1)%n],l=Math.hypot(q[0]-a[0],q[1]-a[1]);if(l<2.2)continue;const nx=(q[1]-a[1])/l,nz=-(q[0]-a[0])/l;if(!yolda(this.x,this.z,a,q,nx,nz))continue;const dx=(a[0]-q[0])/l,dz=(a[1]-q[1])/l,{uu,of}=uvOf(l,sd);
+        const p=(s,d,y)=>[q[0]+dx*s+nx*d,y,q[1]+dz*s+nz*d];
+        const fc=(A,N,k)=>{const u=[A[1][0]-A[0][0],A[1][1]-A[0][1],A[1][2]-A[0][2]],v=[A[2][0]-A[0][0],A[2][1]-A[0][1],A[2][2]-A[0][2]];const d=(u[1]*v[2]-u[2]*v[1])*N[0]+(u[2]*v[0]-u[0]*v[2])*N[1]+(u[0]*v[1]-u[1]*v[0])*N[2];G.face(d<0?[A[3],A[2],A[1],A[0]]:A,N,k)};
+        const on=[nx,0,nz],sg=[-dx,0,-dz],sr=[dx,0,dz],UP=[0,1,0],DN=[0,-1,0];
+        // kutu: s0..s1 duvar boyu, d0..d1 dışa, y0..y1; m: 1 üst 2 alt 4 yan 8 iç yüz
+        const bx=(s0,s1,d0,d1,ya,yb,k,m=7)=>{fc([p(s0,d1,ya),p(s1,d1,ya),p(s1,d1,yb),p(s0,d1,yb)],on,k);if(m&1)fc([p(s0,d0,yb),p(s1,d0,yb),p(s1,d1,yb),p(s0,d1,yb)],UP,k);if(m&2)fc([p(s0,d0,ya),p(s1,d0,ya),p(s1,d1,ya),p(s0,d1,ya)],DN,k.map(v=>v*.7));if(m&4){fc([p(s0,d0,ya),p(s0,d1,ya),p(s0,d1,yb),p(s0,d0,yb)],sg,k);fc([p(s1,d0,ya),p(s1,d1,ya),p(s1,d1,yb),p(s1,d0,yb)],sr,k)}if(m&8)fc([p(s0,d0,ya),p(s1,d0,ya),p(s1,d0,yb),p(s0,d0,yb)],[-nx,0,-nz],k)};
+        const S=u=>(u-of)/uu*l,hs=(q1,q2)=>hash(b*31+i*7+q1,q2);
+        const cells=[];for(let m=Math.floor(of);m<of+uu;m++)cells.push(m);
+        for(const m of cells){
+          if(BLK[ly])for(const[x0,x1,rt,dt,dep,ty]of BLK[ly]){const s0=Math.max(.06,S(m+x0/256)),s1=Math.min(l-.06,S(m+x1/256));if(s1-s0<.9)continue;
+            for(let r=0,fl=0;r<14;r++)for(const o of[128,0]){fl++;const Y=base+r*6+(1-(o+dt)/256)*6,T=base+r*6+(1-(o+rt)/256)*6;if(Y<g0+.02||T>y1-.1)continue;const zem=Y<g0+1.6,dp=zem?Math.min(dep,.45):dep;
+              if(dep>.5){bx(s0-.05,s1+.05,0,dp,Y-.17,Y,[.6,.59,.56]);}
+              if(ty==2){bx(s0-.05,s1+.05,dp-.12,dp,Y,T-.05,wc,1|8);fc([p(s0-.05,0,Y),p(s0-.05,dp,Y),p(s0-.05,dp,T-.05),p(s0-.05,0,T-.05)],sg,wc);fc([p(s1+.05,0,Y),p(s1+.05,dp,Y),p(s1+.05,dp,T-.05),p(s1+.05,0,T-.05)],sr,wc);bx(s0-.08,s1+.08,dp-.16,dp+.03,T-.05,T+.02,ac,1)}
+              else if(ty==1){const g=[.2,.29,.32];bx(s0,s1,dp-.05,dp,Y+.06,T-.04,g,8);fc([p(s0,0,Y+.06),p(s0,dp,Y+.06),p(s0,dp,T-.04),p(s0,0,T-.04)],sg,g);fc([p(s1,0,Y+.06),p(s1,dp,Y+.06),p(s1,dp,T-.04),p(s1,0,T-.04)],sr,g);bx(s0-.02,s1+.02,dp-.07,dp+.02,T-.04,T+.02,ac,1)}
+              else{const N=dep<.5?2:3;for(let e=0;e<N;e++){const y=Y+.12+(T-Y-.16)*e/(N-1);bx(s0,s1,dp-.03,dp,y,y+(e==N-1?.06:.035),DM,1);if(dep>.5){fc([p(s0,0,y),p(s0,dp,y),p(s0,dp,y+.04),p(s0,0,y+.04)],sg,DM);fc([p(s1,0,y),p(s1,dp,y),p(s1,dp,y+.04),p(s1,0,y+.04)],sr,DM)}}const M=az?3:Math.max(3,Math.round((s1-s0)/.32));for(let e=0;e<=M;e++){const x=s0+(s1-s0)*e/M;fc([p(x-.014,dp,Y),p(x+.014,dp,Y),p(x+.014,dp,T),p(x-.014,dp,T)],on,DM)}}
+              if(dep>.5&&!zem){const H=hs(m*17+fl,3);if(H<.22)bx(s1-.95,s1-.12,.02,.34,Y+1.55,Y+2.1,[.72,.73,.72]);else if(H<.4&&!az)for(let e=0;e<4;e++){const x=s0+.4+e*.42;bx(x,x+.34,dp-.2,dp-.17,T-.55+hs(e,fl)*.2,T+.1,TN[(hs(e+fl,m)*6)|0],8)}else if(H<.55&&!az)for(let e=0;e<3;e++){const x=s0+.3+e*.5;bx(x,x+.2,dp-.02,dp+.16,T-.16,T,[.36,.13,.06]);bx(x-.04,x+.24,dp-.05,dp+.2,T,T+.2,[.06,.15,.03])}}
+            }}
+          // denizlik
+          if(PNC[ly]&&!az)for(const[x0,x1,,yb]of PNC[ly]){const s0=S(m+x0/256)-.12,s1=S(m+x1/256)+.12;if(s0<0||s1>l)continue;for(let r=0;r<14;r++)for(const o of[128,0]){const Y=base+r*6+(1-(o+yb+4)/256)*6;if(Y<g0+.3||Y>y1-1)continue;bx(s0,s1,0,.13,Y-.02,Y+.06,ac,3)}}
+          // tente
+          if(shop){const s0=Math.max(.05,S(m+.03)),s1=Math.min(l-.05,S(m+.97));if(s1-s0>2&&hs(m,5)<.6){const k=TN[hs(m,6)*6|0],k2=hs(m,7)<.45?TN[4]:k,n2=k2==k||az?1:Math.max(2,Math.round((s1-s0)/.55)),ya=g0+2.52,yb=g0+2.12,d=1.25,dn=hs(m,8)*.35;for(let e=0;e<n2;e++){const x=s0+(s1-s0)*e/n2,x2=s0+(s1-s0)*(e+1)/n2,kk=e&1?k2:k;fc([p(x,.03,ya),p(x2,.03,ya),p(x2,d-dn,yb),p(x,d-dn,yb)],[nx*.3,.95,nz*.3],kk);fc([p(x,d-dn,yb-.2),p(x2,d-dn,yb-.2),p(x2,d-dn,yb),p(x,d-dn,yb)],on,kk)}fc([p(s0,.03,ya-.02),p(s1,.03,ya-.02),p(s1,d-dn,yb-.02),p(s0,d-dn,yb-.02)],DN,k.map(v=>v*.45))}}
+        }
+        // kapı
+        if(!kapi&&!shop&&(t<2||t==6)&&PNC[ly]&&l>5){const m=cells.map(m=>S(m+.5)).filter(x=>x>1&&x<l-1).sort((x,y)=>Math.abs(x-l/2)-Math.abs(y-l/2))[0];if(m){kapi=1;const w=t==0?.5:.8,gy=g0+.02;bx(m-w-.1,m+w+.1,0,.1,gy,gy+2.28,ac);bx(m-w,m+w,.1,.14,gy+.12,gy+2.18,t==1?[.07,.1,.12]:KP[sd%5],0);bx(m+w-.16,m+w-.1,.14,.2,gy+1,gy+1.25,[.65,.6,.45]);bx(m-w-.4,m+w+.4,0,.95,gy+2.45,gy+2.56,t==1?ac:[.42,.17,.1]);bx(m-w-.3,m+w+.3,0,.75,gy-.5,gy+.14,[.55,.54,.51]);bx(m-w-.3,m+w+.3,.75,1.05,gy-.5,gy+.01,[.5,.49,.47])}}
+        // saçak, kat silmesi, yağmur borusu
+        if(!hip&&t!=2){bx(-.1,l+.1,-.14,.12,y1-.1,y1+.24,wc.map(v=>Math.min(1,v*1.12)),15)}
+        if(shop&&y1>base+.5)bx(-.02,l+.02,0,.13,base-.1,base+.08,ac,3);
+        if(t<2&&hs(1,9)<.7)bx(.12,.22,0,.1,shop?base:g0,y1-.2,[.62,.62,.6],4)}
+      // çatı: güneş enerjisi
+      if((t<2)&&!hip&&sd%5<4){const cx=V.reduce((s,v)=>s+v[0],0)/n,cz=V.reduce((s,v)=>s+v[1],0)/n;let mr=99;for(let i=0;i<n;i++){const a=V[i],q=V[(i+1)%n],l=Math.hypot(q[0]-a[0],q[1]-a[1])||1;mr=Math.min(mr,Math.abs((cx-a[0])*(q[1]-a[1])-(cz-a[1])*(q[0]-a[0]))/l)}const N=Math.min(1+sd%3,Math.floor((mr*2-1)/2.3));for(let e=0;e<N;e++){const X=cx-mr+1.3+e*2.3,Z=cz+Math.min(mr-1.6,2.6),k=G.k;if(mr<2.4)break;const A=[[X-.95,y1+.35,Z+.9],[X+.95,y1+.35,Z+.9],[X+.95,y1+1.25,Z-.35],[X-.95,y1+1.25,Z-.35]];G.face(A,[0,.8,.6],[.025,.04,.09]);G.face([A[1],A[0],A[3],A[2]],[0,-.8,-.6],[.4,.4,.4]);G.box(X,y1+1.2,Z-.6,1.9,.5,.5,[.82,.83,.84]);G.box(X-.8,y1,Z-.6,.06,1.3,.06,[.4,.4,.4]);G.box(X+.8,y1,Z-.6,.06,1.3,.06,[.4,.4,.4])}}
+      if((++c&7)==0)yield}
+    for(const k in TK){this.mesh(TK[k],'prop',{cs:1});yield}}
   *trees(){const I=[];const S=D.LC,n=CH/S;let c=0;const put=(x,z,t,row,s,m)=>{const v=.82+hash(x*10,z*10)*.36;I.push(x-this.x,hAt(x,z)-.12,z-this.z,hash(x*7,z*3)*3.14,t,row,v,s)};const kd=Q.trees;
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){const X=this.x+i*S,Z=this.z+j*S,cl=landAt(X+S/2,Z+S/2);let d=[.012,0,0,2.4,.22,.06,.16,.02,.7,1,.02,1.1][cl]*kd;if(!d)continue;for(let q=0;q<4;q++){const r=hash(X*4+q*31,Z*4+q*17);if(r>d/4*(d<1?4:1)&&(d<1||r>d/4))continue;if(d<1&&q)break;const x=X+hash(X+q,Z*3)*S,z=Z+hash(X*3,Z+q*5)*S;let t=0,s;const h=hash(x*3,z*9);if(cl==3)t=h<.16?1:0;else if(cl==8)t=3;else if(cl==9)t=h<.7?2:1;else if(cl==4)t=h<.55?0:h<.7?1:h<.8?2:3;else t=h<.6?0:h<.85?2:3;s=[7+h*6,8+h*7,9+h*7,2+h*2.4][t]*(cl==11?.55:1)*(cl==4?.8:1);if(!roadClear(x,z,t==3?1.5:cl==4?3:4.6))continue;if(cl==4||cl==5){if(inB(x,z,1.5))continue}put(x,z,t,0,s)}if((++c&31)==0)yield}
     const seg=D.cSeg[this.k]||[];let dn=0;for(const s of seg){const e=D.E[D.segE[s]];if(e.c<1||e.c>5||e.link||raise(s)>.5)continue;const p=s*3,mx=D.rp[p],mz=D.rp[p+2];if(labAt(mx,mz))continue;const l=Math.hypot(D.rp[p+3]-mx,D.rp[p+5]-mz)||1,dx=(D.rp[p+3]-mx)/l,dz=(D.rp[p+5]-mz)/l;for(const sd of[1,-1]){const zone=hash(Math.floor(mx/260)+sd*999,Math.floor(mz/260));if(zone<.45&&hash(s,sd)<.55*kd){const of=e.w/2+4.5+hash(s,sd+5)*4,x=mx-dz*sd*of,z=mz+dx*sd*of;if(landAt(x,z)==1||!roadClear(x,z,3)||inB(x,z,2))continue;const h=hash(s,sd+9);put(x,z,zone<.12?2:zone<.2?1:0,0,6.5+h*5)}}if((++dn&31)==0)yield}

@@ -50,8 +50,9 @@ export class Post{constructor(rn,o){this.rn=rn;this.o=o;this.eco=0;this.cam=new 
    #endif
    c+=texture2D(b,v).rgb*bl;vec2 q=v-.5;c*=1.-dot(q,q)*.4;gl_FragColor=vec4(c,1.);
    #include <tonemapping_fragment>
-   float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb=mix(vec3(l),gl_FragColor.rgb,1.12);
+   float l=dot(gl_FragColor.rgb,vec3(.3,.6,.1));gl_FragColor.rgb=mix(vec3(l),gl_FragColor.rgb,1.19);gl_FragColor.rgb*=mix(vec3(.95,.99,1.06),vec3(1.045,1.005,.94),smoothstep(.02,.5,l));
    #include <colorspace_fragment>
+   {vec3 g=clamp(gl_FragColor.rgb,0.,1.);gl_FragColor.rgb=mix(g,g*g*(3.-2.*g),.2);}
    gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+ti,vec2(12.9898,78.233)))*43758.5)-.5)*.01;}`,fU,{FX:ao,MB:mb,SR:sr});
   const fx=o.ao||o.vol?1:0;this.F={};for(const f of fx?[1,0]:[0])for(const m of[o.mb,0])for(const s of o.ssr?[1,0]:[0])this.F[`${f}${m?1:0}${s}`]=fin(f,m,s);this.fxU=fxU;this.has=!!fx;this.lp=new T.Matrix4;this.A=new T.Matrix4;this.first=1}
  // hedefe bilinen renk ve derinlik çizip geri okur; bozuksa önce kenar yumuşatmasız, o da olmazsa düz çizim

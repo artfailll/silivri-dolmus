@@ -1,0 +1,7 @@
+// görüntü al: node tools/foto.mjs q önek "yer;saat;hava;kamera;hud;dx;dz" ...
+import P from 'puppeteer-core';const[q='1',o='f',...L]=process.argv.slice(2);
+const b=await P.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:'new',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--no-first-run']});
+const W=setTimeout(()=>{console.log('SÜRE DOLDU');try{b.process().kill()}catch{}process.exit(1)},100000);
+try{const p=await b.newPage();await p.setViewport({width:844,height:390,deviceScaleFactor:1.5});p.on('pageerror',e=>console.log('HATA',e.message));p.on('console',m=>{if(/error|shader/i.test(m.text())&&!/404/.test(m.text()))console.log('HATA',m.text().slice(0,900))});
+await p.goto('http://127.0.0.1:8123/?touch=1&test=1&q='+q);await p.waitForFunction('window.READY',{timeout:70000});await p.addScriptTag({url:'dbg.js'});await p.evaluate(()=>{G.S.set.tts=0;G.ft.driver=()=>{}});
+let i=0;for(const l of L){const[y,h,wx,cam,hd,dx,dz,ob]=l.split(';');const r=await p.evaluate(async(y,h,wx,cam,hd,dx,dz,ob)=>{window.__nr=0;hud(+hd);const pl=/^[-\d]/.test(y)?y.split(',').map(Number):y;const v=view(pl,+h,{wx:+wx,cam:+cam,dx:+dx,dz:+dz});let n=0;while((G.world.update(G.B.x,G.B.z,3)||n<20)&&n++<500)await new Promise(r=>setTimeout(r,16));st(15);if(ob){const a=ob.split(',').map(Number);orb(...a);orb(...a)}return v},y,h,wx,cam,hd,dx||1,dz||0,ob||'');console.log(l,r);await p.screenshot({path:`raw/perf/${o}${i++}.png`})}}finally{clearTimeout(W);await b.close()}
