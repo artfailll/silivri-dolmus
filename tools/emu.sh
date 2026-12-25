@@ -21,7 +21,9 @@ sleep 5; ss 2-sefer
 adb shell input swipe $((W*93/100)) $((H*82/100)) $((W*93/100)) $((H*82/100)) 25000
 G; ss 3-surus
 grep DURUM ekran/log.txt | tail -12
-grep -qE '"m":"drive","v":[1-9]' ekran/log.txt || { echo "OLMADI: araç yürümedi"; exit 1; }
+grep -qE '"m":"drive","par":[0-9]+,"v":[1-9]' ekran/log.txt || { echo "OLMADI: araç yürümedi"; exit 1; }
+grep -oE '"m":"drive","par":[0-9]+' ekran/log.txt | tail -1 | grep -qE ':([3-9][0-9]|[1-9][0-9][0-9])$' || { echo "OLMADI: ekran karanlık"; grep GORUNTU ekran/log.txt; exit 1; }
+grep GORUNTU ekran/log.txt
 adb shell input keyevent BACK
 bekle '"m":"pause"' 90 || exit 1
 ss 4-mola

@@ -15,7 +15,8 @@ xcrun simctl openurl "$ID" "http://localhost:8200/?test=1&log=1&oto=1&touch=1&q=
 bekle "^ACILDI" 120 || exit 1
 bekle "^HAZIR" 300 || exit 1
 sleep 2; ss 1-menu
-bekle '"m":"drive","v":[1-9]' 180 || exit 1
+bekle '"m":"drive","par":[0-9]*,"v":[1-9]' 180 || exit 1
 sleep 20; ss 2-surus
 cat ekran/log.txt | tail -30; kill $S
+grep -oE '"m":"drive","par":[0-9]+' ekran/log.txt | tail -1 | grep -qE ':([3-9][0-9]|[1-9][0-9][0-9])$' || { echo "OLMADI: ekran karanlık"; exit 1; }
 if grep -q "^HATA" ekran/log.txt; then exit 1; fi
