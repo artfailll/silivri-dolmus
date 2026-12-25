@@ -31,6 +31,9 @@ export function buildData([mt,h,land,lab,road,bld]){const m=JSON.parse(mt);
   D.powS=[];D.pow.forEach(l=>{for(let i=0;i<l.length;i+=2)D.powS.push([l[i],l[i+1],l[i+2],l[i+3],l[i-2],l[i-1]])});D.cPow=idx(D.powS,s=>s);
   // traffic light groups
   D.lights=D.lights.map(l=>({x:l[0],z:l[1],dx:l[2],dz:l[3],w:l[4],y:l[5],g:-1}));let id=0;for(const l of D.lights){if(l.g>=0)continue;const c=D.lights.filter(o=>o.g<0&&Math.hypot(o.x-l.x,o.z-l.z)<55);id++;for(const o of c){o.g=id;o.ph=Math.abs(o.dx*l.dx+o.dz*l.dz)>.7?0:1;if(c.every(q=>Math.abs(q.dx*l.dx+q.dz*l.dz)>.7))o.solo=1}}
+  // haritada köprü işareti olmayan ama altından yol geçen yüksek parçalar da köprü (yoksa dolgu duvarı alttaki yolu keser)
+  const fix=[];for(const e of E)for(let k=0;k<e.n-1;k++){const s=e.o+k;if(raise(s)<2&&raise(s+1)<2||isBr(s)&&isBr(s+1))continue;const p=s*3,dx=rp[p+3]-rp[p],dz=rp[p+5]-rp[p+2],L=Math.hypot(dx,dz)||1;let u=false;for(const t of[0,.5,1])for(const o of[-.5,0,.5]){if(u)break;const y=rp[p+1]+(rp[p+4]-rp[p+1])*t;scan(rp[p]+dx*t-dz/L*o*e.w,rp[p+2]+dz*t+dx/L*o*e.w,9,(q,v,d)=>{const E2=E[segE[q]];if(!u&&E2!=e&&d<E2.w/2+.6&&y-(rp[q*3+1]+(rp[q*3+4]-rp[q*3+1])*v)>3)u=true})}if(u)fix.push(s)}
+  for(const s of fix){D.rf[s]|=1;D.rf[s+1]|=1}D.brFix=fix.length;
 }
 export const lightState=(l,t)=>{const c=(t+l.g*7.3+(l.ph?21:0))%42;return c<17?2:c<20?1:0}; // 2 yeşil 1 sarı 0 kırmızı
 const w0=t=>.5*(.5-t)*(.5-t),w1=t=>.75-t*t,w2=t=>.5*(.5+t)*(.5+t);
