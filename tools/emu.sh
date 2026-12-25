@@ -10,11 +10,15 @@ adb logcat -c
 adb shell am start -W -n $P/.MainActivity --ei q 0
 G() { adb logcat -d -s SilivriDolmus:* chromium:* AndroidRuntime:* > ekran/log.txt; }
 ss() { timeout 60 adb exec-out screencap -p > ekran/$1.png; }
+# neden durdu: tam günlük, donma ve kapanma kayıtları
+tani() { adb logcat -d -b main,system,crash,events > ekran/tam.txt; grep -E "am_anr|am_kill|am_proc_died|am_crash|ANR in|lowmemorykiller|FATAL|Renderer|bad color" ekran/tam.txt | tail -25; echo "süreç: $(adb shell pidof $P)"; }
 bekle() { # desen, saniye
   i=0; while [ $i -lt $2 ]; do G; grep -q "$1" ekran/log.txt && { echo "tamam: $1 ($i sn)"; return 0; }; sleep 5; i=$((i+5)); done
-  echo "OLMADI: $1"; ss hata; tail -40 ekran/log.txt; return 1; }
+  echo "OLMADI: $1"; ss hata; tail -40 ekran/log.txt; tani; return 1; }
 bekle "HAZIR" 420 || exit 1
-sleep 8; ss 1-menu
+# yükleme ekranı kalkıp menü çizilene kadar dokunma
+bekle '"m":"menu"' 180 || exit 1
+sleep 3; ss 1-menu
 set -- $(adb shell dumpsys window displays | grep -o 'cur=[0-9]*x[0-9]*' | head -1 | tr -c '0-9' ' ')
 W=$1; H=$2; echo "ekran $W x $H"
 adb shell input tap $((W*20/100)) $((H*40/100))
