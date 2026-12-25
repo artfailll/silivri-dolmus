@@ -9,10 +9,12 @@ adb logcat -v time -b main,system,crash > ekran/tam.txt 2>&1 & LC=$!
 $A shell am start -W -n $P/.MainActivity --ei q 0
 bek() { for i in $(seq $(($2/3))); do grep -q "$1" ekran/tam.txt && { echo "tamam $1 $((i*3))sn"; return 0; }; sleep 3; done; echo "OLMADI $1"; return 1; }
 bek HAZIR 200 && bek '"m":"menu"' 60; sleep 4
+EP=$(pgrep qemu-system | head -1); echo "öykünücü süreci $EP"
+case "$AD" in gdb*) sudo gdb -p $EP -batch -ex 'set pagination off' -ex 'handle all nostop noprint pass' -ex 'handle SIGSEGV SIGABRT SIGILL SIGBUS SIGFPE SIGTRAP stop print' -ex continue -ex 'bt 30' -ex 'info registers rip' -ex 'x/6i $rip' -ex 'thread apply all bt 8' > ekran/cokme.txt 2>&1 </dev/null & sleep 12;; esac
 echo "DOKUN $(date +%T)"; $A shell input tap 480 430 || echo "adb donuk"
 bek '"m":"drive"' 60; S=$?
 # kilitlenmenin yerini öykünücünün kendi iş parçacıklarından oku
-[ $S = 0 ] || timeout 90 sudo gdb -p $(pgrep -f qemu-system | head -1) -batch -ex 'set pagination off' -ex 'thread apply all bt 14' > ekran/yigin.txt 2>&1
+ps -p $EP >/dev/null && echo "öykünücü yaşıyor" || { echo "ÖYKÜNÜCÜ ÇÖKTÜ"; sudo dmesg | tail -4; }
 [ $S = 0 ] && { timeout 40 adb shell input swipe 2230 885 2230 885 20000; sleep 25; }
 $A exec-out screencap -p > ekran/son.png || echo "ekran alınamadı"
 echo "süreç: $($A shell pidof $P)"

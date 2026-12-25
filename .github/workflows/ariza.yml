@@ -10,19 +10,20 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: duzeltme1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: duzeltme2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: duzeltme3, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: duzeltme4, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: duzeltme5, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: golgesiz1, ref: main, hedef: default, yama: "sed -i -E 's/filter:drop-shadow\\(0 calc\\(var\\(--u\\)\\*[0-9.]+\\) calc\\(var\\(--u\\)\\*[0-9.]+\\) #000a\\)//g' web/style.css" }
-          - { ad: golgesiz2, ref: main, hedef: default, yama: "sed -i -E 's/filter:drop-shadow\\(0 calc\\(var\\(--u\\)\\*[0-9.]+\\) calc\\(var\\(--u\\)\\*[0-9.]+\\) #000a\\)//g' web/style.css" }
-          - { ad: maskesiz1, ref: main, hedef: default, yama: "sed -i -E 's/-webkit-mask:radial-gradient[^;]*;mask:radial-gradient[^}]*//' web/style.css" }
-          - { ad: maskesiz2, ref: main, hedef: default, yama: "sed -i -E 's/-webkit-mask:radial-gradient[^;]*;mask:radial-gradient[^}]*//' web/style.css" }
-          - { ad: katmansiz1, ref: main, hedef: default, yama: "sed -i 's/;will-change:transform}/}/' web/style.css" }
-          - { ad: katmansiz2, ref: main, hedef: default, yama: "sed -i 's/;will-change:transform}/}/' web/style.css" }
-          - { ad: gostergesiz1, ref: main, hedef: default, yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/' src/main.js" }
-          - { ad: gostergesiz2, ref: main, hedef: default, yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/' src/main.js" }
+          - { ad: gdb1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: gdb2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: gdb3, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: direksiyonsuz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel{display:none!important}' >> web/style.css" }
+          - { ad: direksiyonsuz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel{display:none!important}' >> web/style.css" }
+          - { ad: pedalsiz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#ped{display:none!important}' >> web/style.css" }
+          - { ad: pedalsiz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#ped{display:none!important}' >> web/style.css" }
+          - { ad: vitessiz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#bgear{display:none!important}' >> web/style.css" }
+          - { ad: vitessiz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#bgear{display:none!important}' >> web/style.css" }
+          - { ad: panelsiz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#dash{display:none!important}' >> web/style.css" }
+          - { ad: panelsiz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#dash{display:none!important}' >> web/style.css" }
+          - { ad: ucusuz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel,#ped,#bgear{display:none!important}' >> web/style.css" }
+          - { ad: ucusuz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel,#ped,#bgear{display:none!important}' >> web/style.css" }
+    env: { AD: '${{ matrix.ad }}' }
     steps:
       - uses: actions/checkout@v4
         with: { path: alet }
