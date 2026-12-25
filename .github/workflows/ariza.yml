@@ -10,42 +10,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - ad: a-6c6f4b4
-            ref: 6c6f4b487b12f96215fa6910a5cce03bf9af72c2
-            gpu: swiftshader_indirect
-            yama: ""
-          - ad: b-f17ee11
-            ref: f17ee11385c972ba97771e683fe0ec148e1c8c08
-            gpu: swiftshader_indirect
-            yama: ""
-          - ad: c-7198026
-            ref: 7198026faeebd46f9493827a823eacd60731cd07
-            gpu: swiftshader_indirect
-            yama: ""
-          - ad: d-sessiz
-            ref: main
-            gpu: swiftshader_indirect
-            yama: "sed -i 's/init(){if(A){/init(){return;if(A){/' src/audio.js"
-          - ad: e-gostergesiz
-            ref: main
-            gpu: swiftshader_indirect
-            yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/' src/main.js"
-          - ad: f-arayuzsuz
-            ref: main
-            gpu: swiftshader_indirect
-            yama: "sed -i 's/function gauge(lim){/function gauge(lim){return;/;s/function minimap(){/function minimap(){return;/' src/main.js; echo '#hud{display:none!important}' >> web/style.css"
-          - ad: g-efektsiz
-            ref: main
-            gpu: swiftshader_indirect
-            yama: "sed -i 's/ test(){const r=this.rn/ test(){return this.off=1,this.log=[\"x\"],false;const r=this.rn/' src/post.js"
-          - ad: h-eskipost
-            ref: main
-            gpu: swiftshader_indirect
-            yama: "git show 6c6f4b487b12f96215fa6910a5cce03bf9af72c2:src/post.js > src/post.js"
-          - ad: i-baskagpu
-            ref: main
-            gpu: swangle_indirect
-            yama: ""
+          - { ad: son1, ref: 'main', hedef: default, yama: "" }
+          - { ad: son2, ref: 'main', hedef: default, yama: "" }
+          - { ad: son3, ref: 'main', hedef: default, yama: "" }
+          - { ad: son4, ref: 'main', hedef: default, yama: "" }
+          - { ad: arayuzsuz1, ref: 'main', hedef: default, yama: "echo '#hud{display:none!important}' >> web/style.css" }
+          - { ad: arayuzsuz2, ref: 'main', hedef: default, yama: "echo '#hud{display:none!important}' >> web/style.css" }
+          - { ad: arayuzsuz3, ref: 'main', hedef: default, yama: "echo '#hud{display:none!important}' >> web/style.css" }
+          - { ad: eski1, ref: '6c6f4b487b12f96215fa6910a5cce03bf9af72c2', hedef: default, yama: "" }
+          - { ad: eski2, ref: '6c6f4b487b12f96215fa6910a5cce03bf9af72c2', hedef: default, yama: "" }
+          - { ad: onceki1, ref: '7198026faeebd46f9493827a823eacd60731cd07', hedef: default, yama: "" }
+          - { ad: onceki2, ref: '7198026faeebd46f9493827a823eacd60731cd07', hedef: default, yama: "" }
+          - { ad: google1, ref: 'main', hedef: google_apis, yama: "" }
+          - { ad: google2, ref: 'main', hedef: google_apis, yama: "" }
     steps:
       - uses: actions/checkout@v4
         with: { path: alet }
@@ -68,18 +45,18 @@ jobs:
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo apt-get install -y gdb >/dev/null 2>&1 || true
+          sudo apt-get update -q >/dev/null 2>&1; sudo apt-get install -y gdb >/dev/null 2>&1 || true
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: ${{ matrix.hedef }}
           arch: x86_64
           profile: pixel_6
           cores: 4
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash alet/tools/ariza.sh
       - if: always()
         uses: actions/upload-artifact@v4

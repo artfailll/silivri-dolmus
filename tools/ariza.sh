@@ -1,7 +1,9 @@
 #!/bin/bash
 # donma arama: günlük canlı akar, her adb çağrısı süreli
 mkdir -p ekran; P=com.silivridolmus.oyun; A="timeout 20 adb"
-timeout 120 adb install -r oyun.apk; $A shell settings put secure immersive_mode_confirmations confirmed; $A logcat -c
+timeout 120 adb install -r oyun.apk; $A shell settings put secure immersive_mode_confirmations confirmed; $A shell settings put global hide_error_dialogs 1
+# yeni açılan telefon güncellemelerini bitirsin
+sleep 60; $A logcat -c
 adb logcat -v time -b main,system,crash > ekran/tam.txt 2>&1 & LC=$!
 ( while sleep 5; do echo "$(date +%T) $(free -m | awk '/Mem/{print "bos",$7}') $(ps -eo pcpu,rss,comm --sort=-pcpu | sed -n 2,3p | tr '\n' '|')"; done ) > ekran/makine.txt & MK=$!
 $A shell am start -W -n $P/.MainActivity --ei q 0
@@ -16,4 +18,4 @@ $A exec-out screencap -p > ekran/son.png || echo "ekran alınamadı"
 echo "süreç: $($A shell pidof $P)"
 grep DURUM ekran/tam.txt | tail -6 | cut -c1-200
 grep -E "ANR|FATAL|lowmemorykiller|has died|Killing|GPU|gralloc|WATCHDOG" ekran/tam.txt | tail -12 | cut -c1-220
-tail -4 ekran/makine.txt; kill $LC $MK; echo "SONUC $S"
+tail -4 ekran/makine.txt; kill $LC $MK; echo "SONUC $S sürüş satırı $(grep -c 'DURUM.*"m":"drive"' ekran/tam.txt) adb $($A shell echo canli)"
