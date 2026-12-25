@@ -49,7 +49,7 @@ export const FM=[
 {f:104.6,n:'Radyo 7',u:'https://moondigitaledge.radyotvonline.net/radyo7/playlist.m3u8'}
 ];
 export const Snd={vol:.8,rad:false,ch:0,rv:.75,cab:0,st:'',
- init(){if(A){if(!this.pz)A.resume();return}try{A=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return}
+ unlock(){if(A&&A.state!='running'&&!this.pz)A.resume();if(this.rad&&this.au?.paused&&this.au.getAttribute('src'))this.au.play().catch(()=>{})},init(){if(A){if(!this.pz&&A.state!='running')A.resume();return}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}try{A=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch{return}
   const m=N.m=A.createGain();m.gain.value=this.vol;const cp=A.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=3.5;m.connect(cp).connect(A.destination);N.noise=nb(3);
   // araç -> kabin süzgeci -> çıkış
   const cf=N.cf=A.createBiquadFilter();cf.type='lowpass';cf.frequency.value=9000;const cb=N.cb=A.createBiquadFilter();cb.type='peaking';cb.frequency.value=118;cb.Q.value=.9;cb.gain.value=0;const vg=N.vg=A.createGain();vg.gain.value=1;cf.connect(cb).connect(vg).connect(m);
@@ -94,7 +94,7 @@ export const Snd={vol:.8,rad:false,ch:0,rv:.75,cab:0,st:'',
   // kanal arası cızırtı
   const s=A.createBufferSource();s.buffer=N.noise;s.loop=true;const b=A.createBiquadFilter();b.type='bandpass';b.frequency.value=2600;b.Q.value=.4;const g=this.hiss=A.createGain();g.gain.value=.12;s.connect(b).connect(g).connect(this.rg);s.start();const quiet=(k=.25)=>{g.gain.setTargetAtTime(0,A.currentTime,k);try{s.stop(A.currentTime+k*6)}catch{}};
   const fail=()=>{if(this.tid!=id||!this.rad)return quiet(.05);quiet();this.stopFm();this.st='yayın yok, kaset çalıyor';this.on?.();this.tape()};if(!c||navigator.onLine===false){setTimeout(fail,700);return}
-  try{if(!this.au){const a=this.au=new Audio;a.crossOrigin='anonymous';a.preload='none';try{A.createMediaElementSource(a).connect(this.rg);this.wa=1}catch{}}const a=this.au;const ok=()=>{if(this.tid!=id)return;clearTimeout(this.to);quiet();this.st='canlı';this.on?.()};a.onplaying=ok;a.onerror=()=>{if(a.getAttribute('src'))fail()};this.to=setTimeout(fail,13000);
+  try{if(!this.au){const a=this.au=new Audio;a.preload='none';a.playsInline=true;if(/iP(hone|ad|od)|^((?!chrome|android).)*safari/i.test(navigator.userAgent))a.volume=Math.min(1,this.vol*this.rv);else try{a.crossOrigin='anonymous';A.createMediaElementSource(a).connect(this.rg);this.wa=1}catch{}}const a=this.au;const ok=()=>{if(this.tid!=id)return;clearTimeout(this.to);quiet();this.st='canlı';this.on?.()};a.onplaying=ok;a.onerror=()=>{if(a.getAttribute('src'))fail()};this.to=setTimeout(fail,13000);
    if(c.u.includes('.m3u8')&&!a.canPlayType('application/vnd.apple.mpegurl')||c.u.includes('.m3u8')&&window.MediaSource){const H=(window.Hls||await new Promise((r,j)=>{const e=document.createElement('script');e.src='hls.js';e.onload=()=>r(window.Hls);e.onerror=j;document.head.append(e)}));if(this.tid!=id)return;const h=this.hls=new H({maxBufferLength:20,liveSyncDurationCount:2});h.on(H.Events.ERROR,(_,d)=>{if(d.fatal)fail()});h.loadSource(c.u);h.attachMedia(a)}else a.src=c.u;
    a.play().catch(e=>{if(e.name=='NotSupportedError')fail()})}catch{fail()}},
  setRv(v){this.rv=v;if(N.sg)N.sg.gain.value=v*(this.cab?1:.5)},

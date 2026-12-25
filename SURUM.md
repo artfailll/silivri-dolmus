@@ -1,10 +1,14 @@
-Android 7 ve üzeri. `SilivriDolmus.apk` dosyasını telefona indir, aç, "bilinmeyen uygulama yükleme" iznini ver ve kur.
+**Android:** `SilivriDolmus.apk` dosyasını telefona indir, aç, "bilinmeyen uygulama yükleme" iznini ver ve kur. Eski sürüm varsa üstüne kurulur, kayıt durur. (Android 7 ve üzeri)
 
-- Silivri'nin yolları, köyleri, tabelaları ve uydu izinden gerçek binaları
-- 19 gerçek BL hattı, gidiş ve dönüş
-- 5 ileri düz vites, debriyaj, dönen direksiyon, çalışan aynalar
-- 16 canlı FM kanalı (internet ister, oyunun geri kalanı internetsiz çalışır)
-- Araçtan inme, yolcu ve şoförlerle konuşma, tartışma, kavga, polis
-- Ayarlar > Grafik: telefon ısınırsa Düşük, güçlüyse Yüksek ya da Ultra 4K
+**iPhone:** Safari'de https://artfailll.github.io/silivri-dolmus/ adresini aç, Paylaş > Ana Ekrana Ekle de, simgesinden başlat. iOS 16 ve üzeri önerilir.
+
+## 1.1.0
+
+- Takılma giderildi: mahalle kurulumu, yolcu görselleri ve gölgelendiriciler artık oyunu durdurmadan hazırlanıyor
+- Oyun ilk açılışta telefonu ölçüp grafiği kendisi seçiyor, zorlanınca önce ağır efektleri azaltıyor
+- Yeni görüntü: ıslak yolda yansıma, hacimsel sis ve güneş ışını, hız bulanıklığı, ortam gölgesi, kenar ışığı, parıltı
+- Yeni sürüş: otomatik vites hazır gelir, direksiyon daha hassas, durunca frene yeniden basılı tutmak geri vitestir
+- Şerit yardımı, daha geniş gören kamera, sadeleşen düğmeler
+- Düz ve debriyajlı vites Ayarlar'da duruyor
 
 Harita © OpenStreetMap katkıda bulunanları (ODbL). Diğer kaynaklar README dosyasında.

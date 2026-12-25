@@ -2,12 +2,14 @@
 
 Three.js ile yapılmış 3B dolmuş oyunu. Silivri'nin yolları, köyleri, durakları ve benzinlikleri OpenStreetMap'ten, binaları uydu izlerinden üretilir; hatlar ve 2026 ücretleri gerçek BL minibüs hatlarıdır.
 
-**Telefona kurmak için:** [Son sürüm](../../releases/latest) sayfasından `SilivriDolmus.apk` dosyasını indir.
+**Android:** [Son sürüm](../../releases/latest) sayfasından `SilivriDolmus.apk` dosyasını indir.
+
+**iPhone:** Safari ile https://artfailll.github.io/silivri-dolmus/ adresini aç, Paylaş > Ana Ekrana Ekle.
 
 ## Derleme
 
     npm ci
-    sh build.sh                 # web/game.js
+    sh build.sh                 # web/game.js, web/worker.js
     node tools/serve.mjs        # http://localhost:8123
 
 APK, GitHub Actions içinde derlenir ve emülatörde açılarak denenir (`.github/workflows/apk.yml`).

@@ -5,17 +5,17 @@ export function makeFar(){const S=160,TL=16,g=new T.Group();const mn=(x,z)=>{let
 // hazır dizilerden sahne nesnesi
 const BA=(a,n,nm)=>new T.BufferAttribute(a,n,!!nm);
 const geom=o=>{const g=new T.BufferGeometry;g.setAttribute('position',BA(o.p,3));if(o.n)g.setAttribute('normal',BA(o.n,4,1));if(o.c)g.setAttribute('color',BA(o.c,4,1));if(o.uv)g.setAttribute('uv',BA(o.uv,2));if(o.l)g.setAttribute('aL',BA(o.l,1));g.setIndex(BA(o.i,1));g.boundingSphere=new T.Sphere(new T.Vector3(o.s[0],o.s[1],o.s[2]),o.s[3]);return g};
-class Chunk{constructor(k){this.k=k;this.i=k%D.cw;this.j=k/D.cw|0;this.x=D.X0+this.i*CH;this.z=D.Z0+this.j*CH;this.cx=this.x+CH/2;this.cz=this.z+CH/2;this.g=new T.Group;this.g.position.set(this.x,0,this.z);this.g.matrixAutoUpdate=false;this.g.updateMatrix();this.g.matrixWorldNeedsUpdate=true;scene.add(this.g);this.st=0;this.d=null;this.ds=0}
+const SPL=[];class Chunk{constructor(k){this.k=k;this.i=k%D.cw;this.j=k/D.cw|0;this.x=D.X0+this.i*CH;this.z=D.Z0+this.j*CH;this.cx=this.x+CH/2;this.cz=this.z+CH/2;this.g=new T.Group;this.g.position.set(this.x,0,this.z);this.g.matrixAutoUpdate=false;this.g.updateMatrix();this.g.matrixWorldNeedsUpdate=true;scene.add(this.g);this.st=0;this.d=null;this.ds=0}
  // her çağrı küçük bir iş yapar; true: parça bitti
- put(o,to,det){let m;if(o.t=='m'){m=new T.Mesh(geom(o),M[o.m]);m.castShadow=o.cs&&!!Q.sh;m.receiveShadow=true;m.renderOrder=o.ro}
+ put(o,to,det){let m;if(o.t=='m'){m=new T.Mesh(geom(o),M[o.m]);m.castShadow=o.cs&&!!Q.sh;m.receiveShadow=true;m.renderOrder=o.m=='ground'?10:o.ro}
   else if(o.t=='t'){const g=new T.InstancedBufferGeometry;g.index=M.treeG.index;for(const k of['position','normal','uv'])g.setAttribute(k,M.treeG.attributes[k]);g.setAttribute('aI',new T.InstancedBufferAttribute(o.a,4));g.setAttribute('aS',new T.InstancedBufferAttribute(o.b,4));g.instanceCount=o.n;g.boundingSphere=new T.Sphere(new T.Vector3(o.s[0],o.s[1],o.s[2]),o.s[3]);m=new T.Mesh(g,M.tree);m.receiveShadow=!o.sh;m.castShadow=o.sh&&!!Q.sh;m.customDepthMaterial=M.treeD;m.isTree=1}
   else if(o.t=='i'){m=new T.InstancedMesh(M[o.g],M[o.m],0);m.count=o.n;m.instanceMatrix=new T.InstancedBufferAttribute(o.M,16);m.castShadow=o.sh&&!!Q.sh;m.boundingSphere=new T.Sphere(new T.Vector3(o.s[0],o.s[1],o.s[2]),o.s[3]);if(o.m=='glow'){this.gl=m;m.visible=U.night.value>.25}}
   else if(o.t=='l'){const g=new T.BufferGeometry;g.setAttribute('position',BA(o.p,3));g.boundingSphere=new T.Sphere(new T.Vector3(o.s[0],o.s[1],o.s[2]),o.s[3]);m=new T.LineSegments(g,M.line)}
   else{// tabela: yazılar kare başına birkaç tane çizilir
    if(!o.g){o.cv=cv(o.W,o.H);o.g=o.cv.getContext('2d');o.k=0}const t0=performance.now();while(o.k<o.it.length&&performance.now()-t0<1.5){const a=o.it[o.k++];if(a.y+a.H>o.H)continue;const sp=signSpec(a.src),W0=Math.round(sp.w*sp.pm),g=o.g;g.save();g.translate(a.x,a.y);if(W0!=a.W)g.scale(a.W/W0,a.W/W0);sp.draw(g,W0,Math.round(sp.h*sp.pm));g.restore()}if(o.k<o.it.length)return false;
-   const t=new T.CanvasTexture(o.cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Q.an>2?4:1;const mt=M.sign(t);mt.vertexColors=true;M.signs.add(mt);this.sm=mt;m=new T.Mesh(geom(o),mt)}
+   const t=new T.CanvasTexture(o.cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=Q.an>2?4:1;const mt=SPL.pop()||M.sign(t);mt.map=mt.emissiveMap=t;mt.vertexColors=true;M.signs.add(mt);this.sm=mt;m=new T.Mesh(geom(o),mt)}
   m.matrixAutoUpdate=false;m.matrixWorldNeedsUpdate=true;to.add(m);return true}
- drop(){if(!this.d)return;this.kill(this.d);this.g.remove(this.d);this.d=null;this.ds=0;this.gl=null;if(this.sm){this.sm.map.dispose();this.sm.dispose();M.signs.delete(this.sm);this.sm=null}}
+ drop(){if(!this.d)return;this.kill(this.d);this.g.remove(this.d);this.d=null;this.ds=0;this.gl=null;if(this.sm){this.sm.map.dispose();M.signs.delete(this.sm);SPL.push(this.sm);this.sm=null}}
  kill(g){g.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.geometry)o.geometry.dispose()})}
  dispose(){this.dead=1;this.drop();this.kill(this.g);scene.remove(this.g)}}
 // ---------- akış

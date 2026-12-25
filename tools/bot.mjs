@@ -1,0 +1,6 @@
+// hatlarda otomatik sürüş: node tools/bot.mjs dolmus|tara [başlangıç] [adım]
+import P from 'puppeteer-core';const[k='dolmus',a='0',st='3']=process.argv.slice(2);
+const b=await P.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:'new',args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--mute-audio','--no-first-run']});
+const W=setTimeout(()=>{console.log('SÜRE DOLDU');try{b.process().kill()}catch{}process.exit(1)},70000);
+try{const p=await b.newPage();await p.setViewport({width:640,height:300,isMobile:true,hasTouch:true});p.on('pageerror',e=>console.log('HATA',e.message));p.on('console',m=>{if(m.type()=='error'&&!/404/.test(m.text()))console.log('HATA',m.text().slice(0,300))});await p.goto('http://127.0.0.1:8123/?touch=1&test=1&q=0');await p.waitForFunction('window.READY',{timeout:60000});await p.addScriptTag({url:'http://127.0.0.1:8123/dbg.js'});
+console.log(await p.evaluate(async(k,a,st)=>{G.S.set.wx=0;G.S.set.tts=0;G.S.set.gb=0;G.S.fuel=1e6;G.S.dmg=0;G.ft.driver=()=>{};if(k=='tara')return sweep(a,st,38000);G.traf.max=8;G.startRun(a);return JSON.stringify(G.D.lines[a].c)+await bot(9000,{ms:38000})},k,+a,+st))}finally{clearTimeout(W);await b.close()}
