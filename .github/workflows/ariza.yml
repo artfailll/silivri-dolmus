@@ -10,19 +10,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: gdb1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: gdb2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: gdb3, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
-          - { ad: direksiyonsuz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel{display:none!important}' >> web/style.css" }
-          - { ad: direksiyonsuz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel{display:none!important}' >> web/style.css" }
-          - { ad: pedalsiz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#ped{display:none!important}' >> web/style.css" }
-          - { ad: pedalsiz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#ped{display:none!important}' >> web/style.css" }
-          - { ad: vitessiz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#bgear{display:none!important}' >> web/style.css" }
-          - { ad: vitessiz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#bgear{display:none!important}' >> web/style.css" }
-          - { ad: panelsiz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#dash{display:none!important}' >> web/style.css" }
-          - { ad: panelsiz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#dash{display:none!important}' >> web/style.css" }
-          - { ad: ucusuz1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel,#ped,#bgear{display:none!important}' >> web/style.css" }
-          - { ad: ucusuz2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch; echo '#wheel,#ped,#bgear{display:none!important}' >> web/style.css" }
+          - { ad: resimli1, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: resimli2, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: resimli3, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: resimli4, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: resimli5, ref: main, hedef: default, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: google1, ref: main, hedef: google_apis, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: google2, ref: main, hedef: google_apis, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: google3, ref: main, hedef: google_apis, yama: "git apply ../alet/tools/duzelt.patch" }
+          - { ad: eskihali1, ref: main, hedef: default, yama: "" }
     env: { AD: '${{ matrix.ad }}' }
     steps:
       - uses: actions/checkout@v4
